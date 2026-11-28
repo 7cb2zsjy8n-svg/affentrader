@@ -124,13 +124,13 @@ function StrikeProfileChart({
         role="img"
         aria-label={`${data.display} Strike-Profil (${metric.toUpperCase()})`}
       >
-        <text x={centerX - 10} y={14} textAnchor="end" className="options-svg-head put">
+        <text x={centerX - 44} y={14} textAnchor="end" className="options-svg-head put">
           {metric === "gex" ? "← Neg. GEX (Puts)" : `← Puts (${metric === "oi" ? "OI" : "Vol"})`}
         </text>
         <text x={centerX} y={14} textAnchor="middle" className="options-svg-head strike">
           Strike
         </text>
-        <text x={centerX + 10} y={14} textAnchor="start" className="options-svg-head call">
+        <text x={centerX + 44} y={14} textAnchor="start" className="options-svg-head call">
           {metric === "gex" ? "Pos. GEX (Calls) →" : `Calls (${metric === "oi" ? "OI" : "Vol"}) →`}
         </text>
 

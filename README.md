@@ -9,6 +9,36 @@ A self-hosted charting workspace for crypto, stocks from 18 exchanges, ETFs, ind
 <table>
   <tr>
     <td align="center">
+      <strong>Put &amp; Call Walls, Gamma Flip &amp; Max Pain (Chart Overlay · Zero API Key)</strong><br />
+      <img src="docs/screenshots/options-walls.png" alt="Put and Call Walls, Gamma Flip, Max Pain and Expected Move drawn live on the chart without an API key" width="100%" />
+    </td>
+    <td align="center">
+      <strong>Options Flow &amp; Dealer GEX Suite (Strike Profile, 25Δ Skew &amp; Greeks)</strong><br />
+      <img src="docs/screenshots/options-gex.png" alt="Institutional Options Flow and Dealer GEX Dashboard with Put and Call Walls, Gamma Flip, Max Pain and Strike OI Profile" width="100%" />
+    </td>
+  </tr>
+  <tr>
+    <td align="center">
+      <strong>AI Chartanalyse v2 — Automated Drawings &amp; Live Walk-Forward Backtest</strong><br />
+      <img src="docs/screenshots/ai-chart-analysis.png" alt="AI Chartanalyse v2 drawing Market Structure, Order Blocks, FVG, S/R, POC, Options Confluence and live zero-look-ahead Chart-Backtest" width="100%" />
+    </td>
+    <td align="center">
+      <strong>Complete Indicator &amp; Order-Flow Catalog (All 108 Studies)</strong><br />
+      <img src="docs/screenshots/indicators-all-108.png" alt="Complete visual overview of all 108 built-in indicators across Trend, Momentum, Volatility, Volume, Order Flow and Pine Script" width="100%" />
+    </td>
+  </tr>
+  <tr>
+    <td align="center">
+      <strong>Interactive Indicators &amp; Strategies Picker (108 Studies)</strong><br />
+      <img src="docs/screenshots/indicators-catalog.png" alt="Affentrader Indicators and Strategies modal showing 108 searchable studies across all categories" width="100%" />
+    </td>
+    <td align="center">
+      <strong>Live Order Flow, Footprint, CVD, Heatmaps &amp; Volume Profiles</strong><br />
+      <img src="docs/screenshots/indicators-orderflow.png" alt="Affentrader Order Flow indicator selection including VWAP Bands, CVD, Volume Delta, Rolling Volume Profile and Volume Tails" width="100%" />
+    </td>
+  </tr>
+  <tr>
+    <td align="center">
       <strong>AffenTerminal — 3-Pane Research Workstation</strong><br />
       <img src="docs/screenshots/terminal.png" alt="AffenTerminal 3-Pane Research Workstation with Setups, Fundamentals and Global Markets" width="100%" />
     </td>
@@ -28,6 +58,18 @@ A self-hosted charting workspace for crypto, stocks from 18 exchanges, ETFs, ind
     </td>
   </tr>
 </table>
+
+<details>
+<summary><strong>Complete Indicator Catalog — All 108 Built-in Studies (click to expand)</strong></summary>
+
+- **Trend &amp; Moving Averages (20):** Simple Moving Average (SMA), Exponential Moving Average (EMA), Weighted Moving Average (WMA), Hull Moving Average (HMA), Supertrend, Parabolic SAR, ZigZag, Moving Average, Smoothed Moving Average, Zero-Lag Exponential Moving Average (ZLEMA), Variable Index Dynamic Average (VIDYA), Moving Average Envelope, Least Squares Moving Average (LSMA), Linear Regression Slope, Aroon, Average Directional Index (ADX), Vortex Indicator, Pivot Points Standard, 52-Week High/Low, Williams Fractal.
+- **Momentum &amp; Oscillators (25):** Relative Strength Index (RSI), Moving Average Convergence Divergence (MACD), Stochastic Oscillator, Commodity Channel Index (CCI), Williams Alligator, Gator Oscillator, Stochastic RSI, Percentage Price Oscillator (PPO), Awesome Oscillator, Williams %R, Chande Momentum Oscillator (CMO), Connors RSI, Fisher Transform, TRIX, True Strength Index (TSI), SMI Ergodic Oscillator, Schaff Trend Cycle, Know Sure Thing (KST), Coppock Curve, Detrended Price Oscillator (DPO), Rate of Change (ROC), Ultimate Oscillator, Relative Vigor Index (RVI), Balance of Power, Elder Ray.
+- **Volatility &amp; Channels (16):** Bollinger Bands, Average True Range (ATR), Bollinger Bands %B, Bollinger Bands Width, Keltner Channels, Donchian Channels, Chandelier Exit, Chande Kroll Stop, Relative Volatility Index, TTM Squeeze, Historical Volatility, Chaikin Volatility, Mass Index, Standard Deviation, Ulcer Index, Choppiness Index.
+- **Volume &amp; Money Flow (17):** Volume, On Balance Volume (OBV), Visible Range Volume Profile (VPVR), Accumulation / Distribution, Chaikin Money Flow (CMF), Chaikin Oscillator, Ease of Movement, Force Index, Klinger Oscillator, Money Flow Index (MFI), Negative Volume Index (NVI), Positive Volume Index (PVI), Price Volume Trend (PVT), Volume Oscillator, Percentage Volume Oscillator, Volume Flow Indicator, Intraday Intensity.
+- **Order Flow &amp; Volume Profiles (25):** VWAP Bands, Cumulative Volume Delta (CVD), Volume Delta, Rolling Volume Profile, Visible Range Volume Tails, Rolling Volume Tails, Session Volume Tails, Fixed Range Volume Tails, Volume Bubbles, Trade Count, Trade Count Delta, Cumulative Trade Count Delta (CTCD), Bar Stats, Anchored VWAP (AVWAP), Session Volume Profile (SVP), Liquidity Heatmap, Liquidation Levels Heatmap, Fixed Range Volume Profile (FRVP), Footprint, Visible Range Footprint, Volume Nodes (HVN / LVN), Absorption &amp; Exhaustion, Delta Divergence (Price vs CVD), TPO / Market Profile, Time Price Opportunity (TPO Overlay).
+- **Pine Script (SMC) &amp; Derived (5):** Ichimoku Cloud (`PineTS`), Market Structure / Order Blocks / FVG (`PineTS`), Liquidity Sweeps (`PineTS`), Machine Learning · k-NN Momentum (`PineTS`), Indicator on Indicator (`Derived` — e.g. SMA of RSI or Bollinger Bands of MACD).
+
+</details>
 
 ## Run
 
@@ -55,6 +97,9 @@ If you expose the app beyond your own machine, put it behind HTTPS and an authen
 
 ## Beyond the original charting core
 
+- **Put &amp; Call Walls, Dealer GEX &amp; Options Suite (Zero API Key):** Live **Put Wall**, **Call Wall**, **Gamma Flip (Zero Gamma)**, **Max Pain**, **Expected Move (±1σ)**, **25Δ Volatility Skew**, **Unusual Activity** and a full **Black-Scholes Greeks Chain (Δ/Γ/Θ)** for US equities/ETFs/indices (Yahoo Finance + Nasdaq fallback) and crypto (`BTC`, `ETH`, `SOL` via Deribit Public) — rendered directly on the chart via the **Walls** toolbar toggle and in the full Optionsflow dashboard. Automatically maps US underlying options walls onto tokenized equities, indices and commodities across **Hyperliquid** (`HL:xyz:NVDA`, `HL:xyz:XYZ100 → NDX`, `HL:xyz:GOLD → GLD` scaled), **Bybit**, **Binance** and **Kraken**.
+- **AI Chartanalyse v2 (Walk-Forward Backtested · Zero API Key):** One-click chart analysis that draws **Market Structure** (`BOS`/`CHoCH`, `HH`/`HL`/`LH`/`LL`), **Trendlines**, unmitigated **Order Blocks** (`DEMAND`/`SUPPLY`), unfilled **Fair Value Gaps (FVG)**, **Key S/R**, **Liquidity Pools (`BSL`/`SSL`)**, **Volume POC**, **Fibonacci Golden Pocket**, **Options Wall Confluence** and volatility-buffered `A+` / `B` / `WAIT` trade plans (`2.0× ATR` structural stop, 50% TP1 partial + `2.2× ATR` Chandelier runner) directly onto the chart, complete with a **live zero-look-ahead Walk-Forward Chart-Backtest** strip right inside the popover.
+- **108 Built-in Indicators &amp; Order Flow Studies:** Full native Vela catalog plus 25 real-time Order Flow / Volume Profile / Footprint / TPO / Liquidity &amp; Liquidation Heatmap studies, bundled PineTS v5/v6 scripts (Ichimoku, Market Structure/OB/FVG, Liquidity Sweeps, k-NN Momentum) and Indicator-on-Indicator chaining.
 - **Intervals and history:** any second, minute, hour, day, week, month or tick interval (`45s`, `7m`, `3D`, `2W`, `1M`, `100T`), favourites, up to 20,000 bars of history, and session and dividend-adjustment settings for stocks.
 - **Chart styles:** bars, candles, hollow, volume candles, line variants, area, HLC area, baseline, columns, high-low, Heikin Ashi, Renko, line break, range bars, Kagi, Point & Figure, footprint and TPO.
 - **Analysis:** compare overlays with formulas and spreads (`{YF:AAPL}/BTCUSDT`), indicators on indicators, candlestick and chart-pattern detection, an object tree with groups, strategy analytics and retrospective intrabar audit. Optional **Bar magnifier** feeds real lower-candle paths into the broker during execution, with up to 200,000 candles and explicit coverage/fallback reporting. See [execution and reproducible runtime details](docs/strategy-tester.md#bar-magnifier).
