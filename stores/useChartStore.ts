@@ -107,6 +107,7 @@ interface ChartState {
   searchOpen: boolean;
   searchTarget: "chart" | "watchlist";
   indicatorsOpen: boolean;
+  indicatorsSmartTab: "options" | "ai" | "patterns" | null;
   drawingFavoritesOpen: boolean;
   chartExportOpen: boolean;
   changelogOpen: boolean;
@@ -209,6 +210,7 @@ export const useChartStore = create<ChartState>()(
       searchOpen: false,
       searchTarget: "chart",
       indicatorsOpen: false,
+      indicatorsSmartTab: null,
       drawingFavoritesOpen: false,
       chartExportOpen: false,
       changelogOpen: false,

@@ -10,6 +10,7 @@ describe("IndicatorChips & IndicatorPicker Pro-Overlays (Optionsflow, AI Chartan
       symbol: "YF:SPY",
       indicators: [],
       indicatorsOpen: false,
+      indicatorsSmartTab: null,
       optionsWallsOn: false,
       aiAnalysisOn: false,
       aiAnalysisReport: null,
@@ -68,9 +69,9 @@ describe("IndicatorChips & IndicatorPicker Pro-Overlays (Optionsflow, AI Chartan
     render(<IndicatorPicker />);
 
     const banner = screen.getByRole("region", { name: "Smart-Analyse & Overlays" });
-    const optBtn = within(banner).getByRole("button", { name: /Optionsflow/ });
-    const aiBtn = within(banner).getByRole("button", { name: /AI Chartanalyse/ });
-    const patBtn = within(banner).getByRole("button", { name: /Pattern Recognition/ });
+    const optBtn = within(banner).getByRole("button", { name: /Put\/Call Walls/ });
+    const aiBtn = within(banner).getByRole("button", { name: /Struktur, OB/ });
+    const patBtn = within(banner).getByRole("button", { name: /Candle- & Chart-Muster/ });
 
     expect(optBtn.getAttribute("aria-pressed")).toBe("false");
     expect(aiBtn.getAttribute("aria-pressed")).toBe("false");
@@ -86,10 +87,53 @@ describe("IndicatorChips & IndicatorPicker Pro-Overlays (Optionsflow, AI Chartan
     cleanup();
     render(<IndicatorPicker />);
     const banner2 = screen.getByRole("region", { name: "Smart-Analyse & Overlays" });
-    expect(within(banner2).getByRole("button", { name: /Optionsflow/ }).getAttribute("aria-pressed")).toBe("true");
-    fireEvent.click(within(banner2).getByRole("button", { name: /Pattern Recognition/ }));
+    expect(within(banner2).getByRole("button", { name: /Put\/Call Walls/ }).getAttribute("aria-pressed")).toBe("true");
+    fireEvent.click(within(banner2).getByRole("button", { name: /Candle- & Chart-Muster/ }));
     expect(useChartStore.getState().patternsOn).toBe(true);
     expect(useChartStore.getState().indicatorsOpen).toBe(false);
+  });
+
+  it("opens full inline settings for Optionsflow, AI Chartanalyse, and Pattern Recognition directly from IndicatorPicker", () => {
+    useChartStore.setState({ indicatorsOpen: true });
+    render(<IndicatorPicker />);
+
+    // 1. Optionsflow settings
+    fireEvent.click(screen.getByRole("button", { name: "Optionsflow Einstellungen" }));
+    const settingsRegion = screen.getByRole("region", { name: "Pro-Overlay Einstellungen" });
+    const gammaToggle = within(settingsRegion).getByLabelText("Gamma Flip (Zero Gamma)") as HTMLInputElement;
+    const prevGamma = gammaToggle.checked;
+    fireEvent.click(gammaToggle);
+    expect(useChartStore.getState().optionsWallsConfig.showGammaFlip).toBe(!prevGamma);
+
+    // 2. AI Chartanalyse settings
+    fireEvent.click(screen.getByRole("button", { name: "AI Chartanalyse Einstellungen" }));
+    const fibLayerBtn = within(screen.getByRole("region", { name: "Pro-Overlay Einstellungen" })).getByRole("button", {
+      name: "Fib Pocket",
+    });
+    const prevFib = useChartStore.getState().aiAnalysisLayers.fib;
+    fireEvent.click(fibLayerBtn);
+    expect(useChartStore.getState().aiAnalysisLayers.fib).toBe(!prevFib);
+
+    // 3. Pattern Recognition settings
+    fireEvent.click(screen.getByRole("button", { name: "Pattern Recognition Einstellungen" }));
+    const candleToggle = within(screen.getByRole("region", { name: "Pro-Overlay Einstellungen" })).getByLabelText(
+      "Candlestick-Muster",
+    ) as HTMLInputElement;
+    const prevCandle = candleToggle.checked;
+    fireEvent.click(candleToggle);
+    expect(useChartStore.getState().patternOptions.candlestick).toBe(!prevCandle);
+
+    // Return back to regular indicators list
+    fireEvent.click(within(screen.getByRole("region", { name: "Pro-Overlay Einstellungen" })).getByRole("button", { name: "Indikatoren" }));
+    expect(screen.queryByRole("region", { name: "Pro-Overlay Einstellungen" })).toBeNull();
+  });
+
+  it("jumps directly to the overlay's settings tab when clicking its legend chip on mobile (no visible desktop button)", () => {
+    useChartStore.setState({ optionsWallsOn: true, indicatorsOpen: false, indicatorsSmartTab: null });
+    render(<IndicatorChips />);
+    fireEvent.click(screen.getByText(/Optionsflow · SPY/));
+    expect(useChartStore.getState().indicatorsOpen).toBe(true);
+    expect(useChartStore.getState().indicatorsSmartTab).toBe("options");
   });
 });
 
