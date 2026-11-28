@@ -5411,5 +5411,58 @@ body {
   color: var(--muted);
 }
 
+/* Quick-disable chips for Put/Call Walls & AI Analyse in the active indicator legend */
+.study-legend .indicator-chip.overlay-legend-chip .chip-name {
+  color: #ffb84d;
+  font-weight: 600;
+}
+[data-theme="light"] .study-legend .indicator-chip.overlay-legend-chip .chip-name {
+  color: #b45309;
+}
+.study-legend .indicator-chip.overlay-legend-chip .chip-quick-off {
+  opacity: 0.72;
+  color: var(--muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  min-width: 20px;
+  min-height: 20px;
+  border-radius: 5px;
+  padding: 0;
+  flex-shrink: 0;
+}
+.study-legend .indicator-chip.overlay-legend-chip:hover .chip-quick-off,
+.study-legend .indicator-chip.overlay-legend-chip .chip-quick-off:hover,
+.study-legend .indicator-chip.overlay-legend-chip .chip-quick-off:focus-visible {
+  opacity: 1;
+  color: #ef4444;
+  background: rgba(239, 68, 68, 0.14);
+}
+@media (pointer: coarse), (max-width: 900px) {
+  .study-legend .indicator-chip.overlay-legend-chip .chip-quick-off {
+    opacity: 1;
+    width: 36px;
+    height: 36px;
+    min-width: 36px;
+    min-height: 36px;
+  }
+}
+.options-popover-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.options-popover-disable {
+  width: 100%;
+  min-height: 36px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+
 
 

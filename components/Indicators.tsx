@@ -14,10 +14,14 @@ import {
   ChevronDown,
   ChevronUp,
   Ellipsis,
+  X,
 } from "lucide-react";
 import { useChartStore } from "@/stores/useChartStore";
 import { INDICATORS } from "@/lib/indicators/catalog";
 import { indicatorHandles } from "@/hooks/useVelaChart";
+import { PRIMARY_CELL } from "@/hooks/useOverlays";
+import { setOverlay } from "@/lib/chart/overlays";
+import { resolveOptionsTarget } from "@/lib/market/optionsAnalytics";
 import { useIndicatorLegendRows } from "@/hooks/useChartReadout";
 import { statusLinePreferences, studyArguments } from "@/lib/chart/statusLine";
 import { showsIndicatorValues } from "@/lib/indicators/presentation";
@@ -186,22 +190,45 @@ function IndicatorChipValues({ id, label }: { id: string; label: string }) {
 
 export function IndicatorChips() {
   const indicators = useChartStore((s) => s.indicators);
+  const optionsWallsOn = useChartStore((s) => s.optionsWallsOn);
+  const aiAnalysisOn = useChartStore((s) => s.aiAnalysisOn);
+  const aiAnalysisReport = useChartStore((s) => s.aiAnalysisReport);
+  const symbol = useChartStore((s) => s.symbol);
   const collapsed = useChartStore(state => state.legendCollapsed);
   const preferences = statusLinePreferences(useChartStore(state => state.statusLine));
   const folded = collapsed || !preferences.indicatorTitles;
   const [actionsId, setActionsId] = useState<string | null>(null);
   const listId = useId();
   const actions = indicators.find(indicator => indicator.id === actionsId);
+  const totalActive = indicators.length + (optionsWallsOn ? 1 : 0) + (aiAnalysisOn ? 1 : 0);
+  const wallsTarget = optionsWallsOn ? resolveOptionsTarget(symbol) : null;
+
+  const disableWalls = () => {
+    useChartStore.getState().set({ optionsWallsOn: false });
+    setOverlay(PRIMARY_CELL, "options", []);
+  };
+  const openWallsPopover = () => {
+    document.querySelector<HTMLButtonElement>('[aria-label="Options Walls & GEX"]')?.click();
+  };
+  const disableAi = () => {
+    useChartStore.getState().set({ aiAnalysisOn: false, aiAnalysisReport: null });
+    setOverlay(PRIMARY_CELL, "ai-analysis", []);
+  };
+  const openAiPopover = () => {
+    document.querySelector<HTMLButtonElement>('[aria-label="AI Chartanalyse"]')?.click();
+  };
   const removeFromActions = () => {
     if (!actions) return;
     useChartStore.getState().removeIndicator(actions.id);
     setActionsId(null);
     queueMicrotask(() => {
-      const selector = useChartStore.getState().indicators.length ? ".legend-fold" : ':is(.workspace-toolbar, .phone-chart-actions) [aria-label="Indicators"]';
+      const state = useChartStore.getState();
+      const hasAny = state.indicators.length > 0 || state.optionsWallsOn || state.aiAnalysisOn;
+      const selector = hasAny ? ".legend-fold" : ':is(.workspace-toolbar, .phone-chart-actions) [aria-label="Indicators"]';
       document.querySelector<HTMLButtonElement>(selector)?.focus();
     });
   };
-  if (!indicators.length) return null;
+  if (totalActive === 0) return null;
   return (
     <div className="study-legend">
     <div className="indicator-chips" id={listId} hidden={folded}>
@@ -251,10 +278,54 @@ export function IndicatorChips() {
           <IconButton className="chip-more" label={`Actions for ${i.name}${typeof i.inputs.length === "number" ? ` ${i.inputs.length}` : ""}`} onClick={() => setActionsId(i.id)}><Ellipsis size={15}/></IconButton>
         </div>
       ))}
+      {optionsWallsOn ? (
+        <div className="indicator-chip overlay-legend-chip" data-overlay-id="options-walls">
+          <span className="study-dot" style={{ background: "#f59e0b" }} />
+          <button
+            type="button"
+            className="chip-name"
+            title="Put/Call Walls Einstellungen öffnen"
+            onClick={openWallsPopover}
+          >
+            Put/Call Walls{wallsTarget ? ` · ${wallsTarget.display}` : ""}
+          </button>
+          <button
+            type="button"
+            className="icon-button chip-quick-off"
+            aria-label="Put/Call Walls deaktivieren"
+            title="Put/Call Walls deaktivieren"
+            onClick={disableWalls}
+          >
+            <X size={13} />
+          </button>
+        </div>
+      ) : null}
+      {aiAnalysisOn ? (
+        <div className="indicator-chip overlay-legend-chip" data-overlay-id="ai-analysis">
+          <span className="study-dot" style={{ background: "#ff9e00" }} />
+          <button
+            type="button"
+            className="chip-name"
+            title="AI Chartanalyse öffnen"
+            onClick={openAiPopover}
+          >
+            AI Analyse{aiAnalysisReport ? ` · ${aiAnalysisReport.setupQuality} (${aiAnalysisReport.confidence}%)` : ""}
+          </button>
+          <button
+            type="button"
+            className="icon-button chip-quick-off"
+            aria-label="AI Chartanalyse deaktivieren"
+            title="AI Chartanalyse deaktivieren"
+            onClick={disableAi}
+          >
+            <X size={13} />
+          </button>
+        </div>
+      ) : null}
     </div>
     <button type="button" className="legend-fold" aria-label={folded ? "Show indicator legend" : "Hide indicator legend"} title={folded ? "Show indicator legend" : "Hide indicator legend"}
       aria-expanded={!folded} aria-controls={listId} onClick={() => useChartStore.getState().set({ legendCollapsed: !folded, ...(folded ? { statusLine: { ...preferences, indicatorTitles: true } } : {}) })}>
-      {folded ? <ChevronDown size={13}/> : <ChevronUp size={13}/>}{folded ? <span>{indicators.length}</span> : null}
+      {folded ? <ChevronDown size={13}/> : <ChevronUp size={13}/>}{folded ? <span>{totalActive}</span> : null}
     </button>
     {actions ? createPortal(<Modal title={`${actions.name}${typeof actions.inputs.length === "number" ? ` ${actions.inputs.length}` : ""} · Actions`} className="indicator-actions-modal" onClose={() => setActionsId(null)}>
       <div className="indicator-action-list">

@@ -1,10 +1,12 @@
 "use client";
 import { useState } from "react";
-import { Layers, ExternalLink, RefreshCw } from "lucide-react";
+import { Layers, ExternalLink, EyeOff, RefreshCw } from "lucide-react";
 import { useDismiss } from "./WorkspaceMenus";
 import { useChartStore } from "@/stores/useChartStore";
 import { useLinkStore } from "@/stores/useLinkStore";
 import { useOptionsChain } from "@/hooks/useOptionsChain";
+import { PRIMARY_CELL } from "@/hooks/useOverlays";
+import { setOverlay } from "@/lib/chart/overlays";
 import {
   computeOptionsPriceScale,
   formatCompactCount,
@@ -209,10 +211,26 @@ export function OptionsWallsButton() {
               </div>
             </div>
           ) : null}
-          <button type="button" className="button primary options-popover-cta" onClick={openDashboard}>
-            <ExternalLink size={14} />
-            <span>Vollständige Options-Analyse</span>
-          </button>
+          <div className="options-popover-actions">
+            <button type="button" className="button primary options-popover-cta" onClick={openDashboard}>
+              <ExternalLink size={14} />
+              <span>Vollständige Options-Analyse</span>
+            </button>
+            {on ? (
+              <button
+                type="button"
+                className="button options-popover-disable"
+                onClick={() => {
+                  useChartStore.getState().set({ optionsWallsOn: false });
+                  setOverlay(PRIMARY_CELL, "options", []);
+                  setOpen(false);
+                }}
+              >
+                <EyeOff size={14} />
+                <span>Walls ausblenden</span>
+              </button>
+            ) : null}
+          </div>
         </div>
       ) : null}
     </div>
