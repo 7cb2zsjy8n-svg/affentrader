@@ -331,8 +331,12 @@
 .tv-toolbar .compare-toolbar-button { position: relative; width: 32px; height: 32px; padding: 0; justify-content: center; }
 .compare-toolbar-button > svg { border: 1px solid currentColor; border-radius: 50%; width: 19px; height: 19px; padding: 2px; }
 .compare-count { position: absolute; top: 0; right: 0; border-radius: 7px; font-size: 8px; color: var(--accent); background: var(--surface); padding: 0 2px; }
-.tv-toolbar .patterns-toolbar-button { width: 32px; padding: 0; justify-content: center; }
-.tv-toolbar .patterns-toolbar-button > span { display: none; }
+.tv-toolbar .patterns-toolbar-button { gap: 5px; }
+.tv-toolbar .patterns-toolbar-button.active {
+  color: #38bdf8;
+  background: rgba(56, 189, 248, 0.12);
+  border: 1px solid rgba(56, 189, 248, 0.34);
+}
 .tv-toolbar > .toolbar-popover-host:first-child > .icon-button { width: 40px; }
 .native-drawing-rail .vela-dtb-cell, .native-drawing-rail .vela-dtb-btn { height: 38px; }
 .native-drawing-rail .vela-dtb-hit { width: 30px; height: 30px; }
@@ -5462,6 +5466,153 @@ body {
   justify-content: center;
   gap: 6px;
 }
+
+/* Highlighted Pro-Overlays strip inside Indicators modal (fast mobile & desktop access) */
+.desktop-chart-tools {
+  gap: 3px;
+}
+.indicator-smart-tools {
+  padding: 10px 14px 11px;
+  border-bottom: 1px solid color-mix(in srgb, #ff9e00 26%, var(--border));
+  background: linear-gradient(
+    180deg,
+    rgba(255, 158, 0, 0.09) 0%,
+    rgba(255, 158, 0, 0.025) 100%
+  );
+  display: grid;
+  gap: 8px;
+}
+[data-theme="light"] .indicator-smart-tools {
+  background: linear-gradient(
+    180deg,
+    rgba(245, 158, 11, 0.11) 0%,
+    rgba(245, 158, 11, 0.03) 100%
+  );
+}
+.indicator-smart-tools-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #ffb84d;
+}
+[data-theme="light"] .indicator-smart-tools-head {
+  color: #b45309;
+}
+.indicator-smart-tools-head span:last-child {
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--muted);
+}
+.indicator-smart-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.indicator-smart-card {
+  min-height: 52px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: color-mix(in srgb, var(--surface) 88%, transparent);
+  color: var(--text);
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 140ms ease, background 140ms ease, transform 120ms ease;
+}
+.indicator-smart-card:hover {
+  border-color: rgba(255, 158, 0, 0.45);
+  background: color-mix(in srgb, var(--surface) 96%, rgba(255, 158, 0, 0.08));
+}
+.indicator-smart-card.active {
+  border-color: #ff9e00;
+  background: rgba(255, 158, 0, 0.14);
+}
+.indicator-smart-card.patterns.active {
+  border-color: #38bdf8;
+  background: rgba(56, 189, 248, 0.14);
+}
+.indicator-smart-icon {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  background: rgba(255, 158, 0, 0.14);
+  color: #ffb84d;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.indicator-smart-card.patterns .indicator-smart-icon {
+  background: rgba(56, 189, 248, 0.15);
+  color: #38bdf8;
+}
+[data-theme="light"] .indicator-smart-icon {
+  color: #b45309;
+}
+.indicator-smart-copy {
+  min-width: 0;
+  flex: 1;
+  display: grid;
+  gap: 2px;
+}
+.indicator-smart-copy strong {
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.indicator-smart-copy small {
+  font-size: 10px;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.indicator-smart-state {
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  color: var(--muted);
+  flex-shrink: 0;
+}
+.indicator-smart-card.active .indicator-smart-state {
+  background: #ff9e00;
+  border-color: #ff9e00;
+  color: #07090e;
+}
+.indicator-smart-card.patterns.active .indicator-smart-state {
+  background: #38bdf8;
+  border-color: #38bdf8;
+  color: #07090e;
+}
+@media (max-width: 640px) {
+  .indicator-smart-tools {
+    padding: 8px 10px 9px;
+    gap: 6px;
+  }
+  .indicator-smart-grid {
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+  .indicator-smart-card {
+    min-height: 44px;
+    padding: 7px 10px;
+  }
+}
+
 
 
 

@@ -142,7 +142,7 @@ export function WorkspaceToolbar({
         <ChartNoAxesCombined size={20} />
         <span>Indicators</span>
       </button>
-      <div className="desktop-chart-tools"><IndicatorTemplateMenu /><PatternsButton /><OptionsWallsButton /><AiChartAnalysisButton /></div>
+      <div className="desktop-chart-tools"><IndicatorTemplateMenu /><OptionsWallsButton /><AiChartAnalysisButton /><PatternsButton /></div>
       <span className="toolbar-divider" />
       <button
         className="toolbar-button"

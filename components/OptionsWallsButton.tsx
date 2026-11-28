@@ -76,7 +76,7 @@ export function OptionsWallsButton() {
         onClick={() => setOpen(!open)}
       >
         <Layers size={18} />
-        <span>Walls{on && data?.callWall && data?.putWall ? " ●" : ""}</span>
+        <span>Optionsflow{on && data?.callWall && data?.putWall ? " ●" : ""}</span>
       </button>
       {open ? (
         <div className="tv-popover options-walls-popover" role="dialog" aria-label="Options Walls Einstellungen">

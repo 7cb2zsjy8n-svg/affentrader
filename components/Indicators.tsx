@@ -15,6 +15,9 @@ import {
   ChevronUp,
   Ellipsis,
   X,
+  Layers,
+  Sparkles,
+  ScanSearch,
 } from "lucide-react";
 import { useChartStore } from "@/stores/useChartStore";
 import { INDICATORS } from "@/lib/indicators/catalog";
@@ -22,6 +25,7 @@ import { indicatorHandles } from "@/hooks/useVelaChart";
 import { PRIMARY_CELL } from "@/hooks/useOverlays";
 import { setOverlay } from "@/lib/chart/overlays";
 import { resolveOptionsTarget } from "@/lib/market/optionsAnalytics";
+import { analyzeChart, buildAiAnalysisOverlays } from "@/lib/analysis/aiChartAnalysis";
 import { useIndicatorLegendRows } from "@/hooks/useChartReadout";
 import { statusLinePreferences, studyArguments } from "@/lib/chart/statusLine";
 import { showsIndicatorValues } from "@/lib/indicators/presentation";
@@ -82,7 +86,12 @@ export function addStudy(def: IndicatorDefinition) {
 export function IndicatorPicker() {
   const open = useChartStore((s) => s.indicatorsOpen),
     extras = useChartStore((s) => s.nativeCatalog),
-    active = useChartStore((s) => s.indicators);
+    active = useChartStore((s) => s.indicators),
+    optionsWallsOn = useChartStore((s) => s.optionsWallsOn),
+    aiAnalysisOn = useChartStore((s) => s.aiAnalysisOn),
+    aiAnalysisReport = useChartStore((s) => s.aiAnalysisReport),
+    patternsOn = useChartStore((s) => s.patternsOn),
+    patternHits = useChartStore((s) => s.patternHits);
   const [query, setQuery] = useState(""),
     [category, setCategory] = useState("All studies");
   const close = useCallback(
@@ -90,6 +99,43 @@ export function IndicatorPicker() {
     [],
   );
   if (!open) return null;
+
+  const toggleOptionsWalls = () => {
+    const state = useChartStore.getState();
+    const next = !state.optionsWallsOn;
+    state.set({ optionsWallsOn: next, ...(next ? { indicatorsOpen: false } : {}) });
+    if (!next) setOverlay(PRIMARY_CELL, "options", []);
+  };
+
+  const toggleAiAnalysis = () => {
+    const state = useChartStore.getState();
+    const next = !state.aiAnalysisOn;
+    if (!next) {
+      state.set({ aiAnalysisOn: false, aiAnalysisReport: null });
+      setOverlay(PRIMARY_CELL, "ai-analysis", []);
+      return;
+    }
+    if (state.candles.length >= 20) {
+      const report = analyzeChart({
+        symbol: state.symbol,
+        timeframe: state.timeframe,
+        bars: state.candles,
+      });
+      state.set({ aiAnalysisOn: true, aiAnalysisReport: report, indicatorsOpen: false });
+      setOverlay(PRIMARY_CELL, "ai-analysis", buildAiAnalysisOverlays(report, state.aiAnalysisLayers));
+      state.toast(`AI Analyse · ${report.setupQuality}`, report.headline);
+    } else {
+      state.set({ aiAnalysisOn: true, indicatorsOpen: false });
+    }
+  };
+
+  const togglePatterns = () => {
+    const state = useChartStore.getState();
+    const next = !state.patternsOn;
+    state.set({ patternsOn: next, ...(next ? { indicatorsOpen: false } : {}) });
+    if (!next) setOverlay(PRIMARY_CELL, "patterns", []);
+  };
+
   const catalog = [...INDICATORS, ...extras],
     results = catalog.filter(
       (d) =>
@@ -111,6 +157,67 @@ export function IndicatorPicker() {
           onChange={(e) => setQuery(e.target.value)}
         />
       </div>
+      {!query.trim() ? (
+        <section className="indicator-smart-tools" aria-label="Smart-Analyse & Overlays">
+          <div className="indicator-smart-tools-head">
+            <span>Pro-Overlays · Schnellzugriff</span>
+            <span>Kein API-Key</span>
+          </div>
+          <div className="indicator-smart-grid">
+            <button
+              type="button"
+              className={`indicator-smart-card${optionsWallsOn ? " active" : ""}`}
+              aria-pressed={optionsWallsOn}
+              onClick={toggleOptionsWalls}
+            >
+              <span className="indicator-smart-icon" aria-hidden="true">
+                <Layers size={16} />
+              </span>
+              <span className="indicator-smart-copy">
+                <strong>Optionsflow</strong>
+                <small>Put/Call Walls &amp; GEX</small>
+              </span>
+              <span className="indicator-smart-state">
+                {optionsWallsOn ? "Aktiv" : "Aus"}
+              </span>
+            </button>
+            <button
+              type="button"
+              className={`indicator-smart-card${aiAnalysisOn ? " active" : ""}`}
+              aria-pressed={aiAnalysisOn}
+              onClick={toggleAiAnalysis}
+            >
+              <span className="indicator-smart-icon" aria-hidden="true">
+                <Sparkles size={16} />
+              </span>
+              <span className="indicator-smart-copy">
+                <strong>AI Chartanalyse</strong>
+                <small>Struktur, OB/FVG &amp; Setup</small>
+              </span>
+              <span className="indicator-smart-state">
+                {aiAnalysisOn ? (aiAnalysisReport?.setupQuality ?? "Aktiv") : "Aus"}
+              </span>
+            </button>
+            <button
+              type="button"
+              className={`indicator-smart-card patterns${patternsOn ? " active" : ""}`}
+              aria-pressed={patternsOn}
+              onClick={togglePatterns}
+            >
+              <span className="indicator-smart-icon" aria-hidden="true">
+                <ScanSearch size={16} />
+              </span>
+              <span className="indicator-smart-copy">
+                <strong>Pattern Recognition</strong>
+                <small>Candle- &amp; Chart-Muster</small>
+              </span>
+              <span className="indicator-smart-state">
+                {patternsOn ? (patternHits.length ? `${patternHits.length} aktiv` : "Aktiv") : "Aus"}
+              </span>
+            </button>
+          </div>
+        </section>
+      ) : null}
       <div className="indicator-browser">
         <nav>
           {[
@@ -193,6 +300,8 @@ export function IndicatorChips() {
   const optionsWallsOn = useChartStore((s) => s.optionsWallsOn);
   const aiAnalysisOn = useChartStore((s) => s.aiAnalysisOn);
   const aiAnalysisReport = useChartStore((s) => s.aiAnalysisReport);
+  const patternsOn = useChartStore((s) => s.patternsOn);
+  const patternHits = useChartStore((s) => s.patternHits);
   const symbol = useChartStore((s) => s.symbol);
   const collapsed = useChartStore(state => state.legendCollapsed);
   const preferences = statusLinePreferences(useChartStore(state => state.statusLine));
@@ -200,30 +309,41 @@ export function IndicatorChips() {
   const [actionsId, setActionsId] = useState<string | null>(null);
   const listId = useId();
   const actions = indicators.find(indicator => indicator.id === actionsId);
-  const totalActive = indicators.length + (optionsWallsOn ? 1 : 0) + (aiAnalysisOn ? 1 : 0);
+  const totalActive =
+    indicators.length + (optionsWallsOn ? 1 : 0) + (aiAnalysisOn ? 1 : 0) + (patternsOn ? 1 : 0);
   const wallsTarget = optionsWallsOn ? resolveOptionsTarget(symbol) : null;
 
+  const openToolbarOrIndicators = (selector: string) => {
+    const btn = document.querySelector<HTMLButtonElement>(selector);
+    if (btn && btn.offsetParent !== null) {
+      btn.click();
+    } else {
+      useChartStore.getState().set({ indicatorsOpen: true });
+    }
+  };
   const disableWalls = () => {
     useChartStore.getState().set({ optionsWallsOn: false });
     setOverlay(PRIMARY_CELL, "options", []);
   };
-  const openWallsPopover = () => {
-    document.querySelector<HTMLButtonElement>('[aria-label="Options Walls & GEX"]')?.click();
-  };
+  const openWallsPopover = () => openToolbarOrIndicators('[aria-label="Options Walls & GEX"]');
   const disableAi = () => {
     useChartStore.getState().set({ aiAnalysisOn: false, aiAnalysisReport: null });
     setOverlay(PRIMARY_CELL, "ai-analysis", []);
   };
-  const openAiPopover = () => {
-    document.querySelector<HTMLButtonElement>('[aria-label="AI Chartanalyse"]')?.click();
+  const openAiPopover = () => openToolbarOrIndicators('[aria-label="AI Chartanalyse"]');
+  const disablePatterns = () => {
+    useChartStore.getState().set({ patternsOn: false });
+    setOverlay(PRIMARY_CELL, "patterns", []);
   };
+  const openPatternsPopover = () => openToolbarOrIndicators('[aria-label="Pattern analysis"]');
+
   const removeFromActions = () => {
     if (!actions) return;
     useChartStore.getState().removeIndicator(actions.id);
     setActionsId(null);
     queueMicrotask(() => {
       const state = useChartStore.getState();
-      const hasAny = state.indicators.length > 0 || state.optionsWallsOn || state.aiAnalysisOn;
+      const hasAny = state.indicators.length > 0 || state.optionsWallsOn || state.aiAnalysisOn || state.patternsOn;
       const selector = hasAny ? ".legend-fold" : ':is(.workspace-toolbar, .phone-chart-actions) [aria-label="Indicators"]';
       document.querySelector<HTMLButtonElement>(selector)?.focus();
     });
@@ -284,10 +404,10 @@ export function IndicatorChips() {
           <button
             type="button"
             className="chip-name"
-            title="Put/Call Walls Einstellungen öffnen"
+            title="Optionsflow / Put & Call Walls öffnen"
             onClick={openWallsPopover}
           >
-            Put/Call Walls{wallsTarget ? ` · ${wallsTarget.display}` : ""}
+            Optionsflow{wallsTarget ? ` · ${wallsTarget.display}` : ""}
           </button>
           <button
             type="button"
@@ -317,6 +437,28 @@ export function IndicatorChips() {
             aria-label="AI Chartanalyse deaktivieren"
             title="AI Chartanalyse deaktivieren"
             onClick={disableAi}
+          >
+            <X size={13} />
+          </button>
+        </div>
+      ) : null}
+      {patternsOn ? (
+        <div className="indicator-chip overlay-legend-chip" data-overlay-id="patterns">
+          <span className="study-dot" style={{ background: "#38bdf8" }} />
+          <button
+            type="button"
+            className="chip-name"
+            title="Pattern Recognition öffnen"
+            onClick={openPatternsPopover}
+          >
+            Patterns{patternHits.length ? ` (${patternHits.length})` : ""}
+          </button>
+          <button
+            type="button"
+            className="icon-button chip-quick-off"
+            aria-label="Pattern Recognition deaktivieren"
+            title="Pattern Recognition deaktivieren"
+            onClick={disablePatterns}
           >
             <X size={13} />
           </button>
