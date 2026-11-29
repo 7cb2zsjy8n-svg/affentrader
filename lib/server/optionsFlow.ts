@@ -30,14 +30,19 @@ export async function optionsFlowRequest(input: unknown, signal: AbortSignal, fe
           cache: "no-store", redirect: "error", signal: deadline,
         });
         if (response.status === 401 || response.status === 403) {
+          await response.body?.cancel().catch(() => {});
           unavailable[ticker] = "Der Alpaca-Zugang benötigt OPRA-Berechtigung.";
           continue;
         }
         if (response.status === 429) {
+          await response.body?.cancel().catch(() => {});
           unavailable[ticker] = "Der Datenanbieter begrenzt die Abfragen gerade.";
           continue;
         }
-        if (!response.ok) throw new Error("Optionsdaten fehlen.");
+        if (!response.ok) {
+          await response.body?.cancel().catch(() => {});
+          throw new Error("Optionsdaten fehlen.");
+        }
         const summary = summarizeOptionsFlow(ticker, await response.json(), now);
         if (!summary) throw new Error("Optionsdaten fehlen.");
         result[ticker] = summary;

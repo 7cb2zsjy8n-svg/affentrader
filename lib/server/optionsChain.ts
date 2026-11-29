@@ -5,11 +5,14 @@ import {
   type OptionsAnalytics,
   type RawOptionContract,
 } from "@/lib/market/optionsAnalytics";
-import { setBoundedCache } from "./cache";
+import { coalesceInFlight, setBoundedCache } from "./cache";
 import { HttpError } from "./security";
 
 const CACHE_TTL_MS = 90_000;
+const STALE_ON_ERROR_MS = 15 * 60_000;
+const YAHOO_OPTIONS_TIMEOUT_MS = 7_500;
 const chainCache = new Map<string, { at: number; data: OptionsAnalytics }>();
+const inflightChains = new Map<string, Promise<OptionsAnalytics>>();
 
 let yfClient: InstanceType<typeof YahooFinance> | null = null;
 function getYahooClient() {
@@ -25,6 +28,7 @@ function getYahooClient() {
 
 export function clearOptionsChainCache(): void {
   chainCache.clear();
+  inflightChains.clear();
 }
 
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
@@ -118,7 +122,10 @@ async function fetchDeribitOptions(
     cache: "no-store",
     signal,
   });
-  if (!res.ok) throw new HttpError(502, `Deribit antwortete mit HTTP ${res.status}.`);
+  if (!res.ok) {
+    await res.body?.cancel().catch(() => {});
+    throw new HttpError(502, `Deribit antwortete mit HTTP ${res.status}.`);
+  }
   const json = (await res.json()) as { result?: DeribitBookRow[] };
   const rows = Array.isArray(json?.result) ? json.result : [];
   if (!rows.length) throw new HttpError(404, `Keine Optionskette für ${display} gefunden.`);
@@ -386,7 +393,10 @@ async function fetchNasdaqFallbackOptions(
     cache: "no-store",
     signal,
   });
-  if (!res.ok) throw new HttpError(502, `Nasdaq Options antwortete mit HTTP ${res.status}.`);
+  if (!res.ok) {
+    await res.body?.cancel().catch(() => {});
+    throw new HttpError(502, `Nasdaq Options antwortete mit HTTP ${res.status}.`);
+  }
   const json = (await res.json()) as {
     data?: {
       lastTrade?: string;
@@ -487,6 +497,20 @@ async function fetchNasdaqFallbackOptions(
   });
 }
 
+async function withTimeout<T>(promise: Promise<T>, ms: number, label: string): Promise<T> {
+  let timer: ReturnType<typeof setTimeout> | null = null;
+  try {
+    return await Promise.race([
+      promise,
+      new Promise<never>((_, reject) => {
+        timer = setTimeout(() => reject(new Error(`${label} timeout after ${ms}ms`)), ms);
+      }),
+    ]);
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
+}
+
 export async function optionsChainRequest(
   symbol: string,
   expiry = "near",
@@ -511,28 +535,46 @@ export async function optionsChainRequest(
     return cached.data;
   }
 
-  const deadline = signal
-    ? AbortSignal.any([signal, AbortSignal.timeout(14_000)])
-    : AbortSignal.timeout(14_000);
+  // Coalesce concurrent upstream fetches for identical cache keys (only when using default fetcher,
+  // or per cacheKey so burst traffic triggers a single upstream call).
+  const loadUpstream = async (): Promise<OptionsAnalytics> => {
+    const deadline = signal
+      ? AbortSignal.any([signal, AbortSignal.timeout(14_000)])
+      : AbortSignal.timeout(14_000);
 
-  let data: OptionsAnalytics;
-  if (target.assetClass === "crypto") {
-    data = await fetchDeribitOptions(target.ticker, target.display, normalizedExpiry, deadline, fetcher, now);
-  } else {
-    try {
-      data = await fetchYahooEquityOptions(target.ticker, target.display, normalizedExpiry, now);
-    } catch {
-      data = await fetchNasdaqFallbackOptions(
-        target.ticker,
-        target.display,
-        normalizedExpiry,
-        deadline,
-        fetcher,
-        now,
-      );
+    let data: OptionsAnalytics;
+    if (target.assetClass === "crypto") {
+      data = await fetchDeribitOptions(target.ticker, target.display, normalizedExpiry, deadline, fetcher, now);
+    } else {
+      try {
+        data = await withTimeout(
+          fetchYahooEquityOptions(target.ticker, target.display, normalizedExpiry, now),
+          YAHOO_OPTIONS_TIMEOUT_MS,
+          "Yahoo options",
+        );
+      } catch {
+        data = await fetchNasdaqFallbackOptions(
+          target.ticker,
+          target.display,
+          normalizedExpiry,
+          deadline,
+          fetcher,
+          now,
+        );
+      }
     }
-  }
 
-  setBoundedCache(chainCache, cacheKey, { at: now, data }, 120);
-  return data;
+    setBoundedCache(chainCache, cacheKey, { at: now, data }, 120);
+    return data;
+  };
+
+  try {
+    return await coalesceInFlight(inflightChains, cacheKey, loadUpstream);
+  } catch (error) {
+    // Stale-while-error: preserve recent valid walls during transient upstream blips/rate-limits
+    if (cached && now - cached.at < STALE_ON_ERROR_MS) {
+      return cached.data;
+    }
+    throw error;
+  }
 }

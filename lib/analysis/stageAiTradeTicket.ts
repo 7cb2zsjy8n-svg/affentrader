@@ -21,15 +21,30 @@ export function stageAiTradeTicket(report: AiChartAnalysisReport, riskPct = 0.01
   const plan = report.tradePlan;
   if (!plan) return false;
 
-  const paperState = usePaperStore.getState();
-  const account = activeAccount(paperState);
-  const equity = equityOf(account, paperState.prices);
   const side = plan.direction === "long" ? "buy" : "sell";
   const entry = roundTradePrice(plan.entryMid);
   const stopLoss = roundTradePrice(plan.stopLoss);
   const takeProfit = roundTradePrice(plan.target1);
+  if (
+    !Number.isFinite(entry) ||
+    !Number.isFinite(stopLoss) ||
+    !Number.isFinite(takeProfit) ||
+    entry <= 0 ||
+    stopLoss <= 0 ||
+    takeProfit <= 0
+  ) {
+    return false;
+  }
+  const validBracket =
+    side === "buy" ? stopLoss < entry && takeProfit > entry : stopLoss > entry && takeProfit < entry;
+  if (!validBracket) return false;
 
-  const riskAmount = equity > 0 ? equity * riskPct : 0;
+  const safeRiskPct = Number.isFinite(riskPct) && riskPct > 0 && riskPct < 0.5 ? riskPct : 0.01;
+  const paperState = usePaperStore.getState();
+  const account = activeAccount(paperState);
+  const equity = equityOf(account, paperState.prices);
+
+  const riskAmount = equity > 0 ? equity * safeRiskPct : 0;
   const sized =
     riskAmount > 0
       ? calculateRiskPositionSize({
@@ -61,7 +76,7 @@ export function stageAiTradeTicket(report: AiChartAnalysisReport, riskPct = 0.01
   chart.set({ bottomOpen: true, bottomTab: "trading" });
   chart.toast(
     `AI ${report.setupQuality} ${plan.direction === "long" ? "Long" : "Short"}-Ticket vorbefüllt`,
-    `Entry $${entry} · SL $${stopLoss} · TP1 $${takeProfit}${sized?.ok ? ` · ${(riskPct * 100).toFixed(0)}% Risiko` : ""}`,
+    `Entry $${entry} · SL $${stopLoss} · TP1 $${takeProfit}${sized?.ok ? ` · ${(safeRiskPct * 100).toFixed(0)}% Risiko` : ""}`,
   );
   return true;
 }

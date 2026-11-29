@@ -80,13 +80,19 @@ export async function finishGoogleAccount(request: NextRequest, fetcher = fetch)
       body: new URLSearchParams({ grant_type: "authorization_code", code, code_verifier: flow.verifier,
         client_id: google.clientId, client_secret: google.clientSecret, redirect_uri: google.redirect.href }),
     });
-    if (!token.ok) return failure(401, "Google konnte diese Anmeldung nicht bestätigen.");
+    if (!token.ok) {
+      await token.body?.cancel().catch(() => {});
+      return failure(401, "Google konnte diese Anmeldung nicht bestätigen.");
+    }
     const { access_token: bearer } = await token.json() as { access_token?: unknown };
     if (typeof bearer !== "string" || !/^[A-Za-z0-9._~+/%=-]{12,2048}$/.test(bearer)) return failure(401, "Google konnte diese Anmeldung nicht bestätigen.");
     const profile = await fetcher("https://openidconnect.googleapis.com/v1/userinfo", {
       headers: { Authorization: `Bearer ${bearer}` }, signal, redirect: "error", cache: "no-store",
     });
-    if (!profile.ok) return failure(401, "Google konnte dein Profil nicht bestätigen.");
+    if (!profile.ok) {
+      await profile.body?.cancel().catch(() => {});
+      return failure(401, "Google konnte dein Profil nicht bestätigen.");
+    }
     const { sub, email, email_verified: verified } = await profile.json() as { sub?: unknown; email?: unknown; email_verified?: unknown };
     if (verified !== true || typeof sub !== "string" || typeof email !== "string") return failure(401, "Google hat keine bestätigte E-Mail geliefert.");
     const connected = await connectGoogleAccount({ subject: sub, email, linkId: flow.linkId, linkSession: session,

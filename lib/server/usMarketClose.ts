@@ -83,7 +83,10 @@ async function fetchKrakenClose(symbol: string, closeMs: number, fetcher: typeof
     signal: AbortSignal.timeout(7_000),
     cache: "no-store",
   });
-  if (!response.ok) return null;
+  if (!response.ok) {
+    await response.body?.cancel().catch(() => {});
+    return null;
+  }
   const body = (await response.json().catch(() => null)) as { result?: Record<string, unknown> } | null;
   if (!body?.result || typeof body.result !== "object") return null;
   const key = Object.keys(body.result).find((k) => k !== "last");

@@ -254,9 +254,8 @@ function Workspace({ deployment, initialSidebar }: WorkspaceProps) {
         return;
       }
       if (
-        (e.target as HTMLElement).closest(
-          'input,textarea,select,[contenteditable="true"]',
-        )
+        e.target instanceof Element &&
+        e.target.closest('input,textarea,select,[contenteditable="true"]')
       )
         return;
       if (e.key === "/" && !e.ctrlKey && !e.metaKey && !e.altKey) {
@@ -264,21 +263,31 @@ function Workspace({ deployment, initialSidebar }: WorkspaceProps) {
         store.set({ searchOpen: true, searchTarget: "chart" });
       }
       if (e.key === "Escape") store.set({ drawing: "cursor" });
-      if (e.altKey && e.key.toLowerCase() === "a") {
-        e.preventDefault();
-        createAlert();
-      }
-      if (e.altKey && e.key.toLowerCase() === "c") {
-        e.preventDefault();
-        store.set({ compareOpen: true });
-      }
-      if (e.altKey && e.key.toLowerCase() === "t") {
-        e.preventDefault();
-        store.set({ drawing: "trendline" });
-      }
-      if (e.altKey && e.key.toLowerCase() === "i") {
-        e.preventDefault();
-        store.set({ indicatorsOpen: true });
+      const keyLower = e.key.toLowerCase();
+      if (e.altKey && !e.ctrlKey && !e.metaKey) {
+        if (keyLower === "a") {
+          e.preventDefault();
+          createAlert();
+        } else if (keyLower === "c") {
+          e.preventDefault();
+          store.set({ compareOpen: true });
+        } else if (keyLower === "t") {
+          e.preventDefault();
+          store.set({ drawing: "trendline" });
+        } else if (keyLower === "i") {
+          e.preventDefault();
+          store.set({ indicatorsOpen: true });
+        } else if (keyLower === "w") {
+          e.preventDefault();
+          store.set({ optionsWallsOn: !store.optionsWallsOn });
+        } else if (keyLower === "x") {
+          e.preventDefault();
+          const next = !store.aiAnalysisOn;
+          store.set({ aiAnalysisOn: next, ...(!next ? { aiAnalysisReport: null } : {}) });
+        } else if (keyLower === "p") {
+          e.preventDefault();
+          store.set({ patternsOn: !store.patternsOn });
+        }
       }
     };
     window.addEventListener("keydown", keyboard);

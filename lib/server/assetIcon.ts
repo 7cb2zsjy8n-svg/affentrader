@@ -287,7 +287,10 @@ async function fetchIconUrl(url: string, fetcher: typeof fetch): Promise<Resolve
       headers: { Accept: "image/svg+xml,image/png,image/webp,*/*;q=0.5" },
       signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
     });
-    if (!res.ok) return null;
+    if (!res.ok) {
+      await res.body?.cancel().catch(() => {});
+      return null;
+    }
     const rawCt = (res.headers.get("content-type") ?? "").toLowerCase();
     const buf = Buffer.from(await res.arrayBuffer());
     if (!buf.length || buf.length > MAX_UPSTREAM_BYTES) return null;
@@ -334,7 +337,10 @@ async function lookupTradingViewEquityLogoid(
       }),
       signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
     });
-    if (!res.ok) return null;
+    if (!res.ok) {
+      await res.body?.cancel().catch(() => {});
+      return null;
+    }
     const json = (await res.json()) as { data?: Array<{ d?: unknown[] }> };
     for (const row of json.data ?? []) {
       const logoid = row.d?.[1];

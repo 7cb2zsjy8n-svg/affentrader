@@ -411,8 +411,14 @@ export function exchangeSource(fetcher: typeof fetch = fetch): MarketSource {
         const batch = kraken.slice(i, i + 50);
         const query = new URLSearchParams({ assetVersion: "1", pair: batch.map(symbol => tickerOf(symbol).replace("/", "")).join(",") });
         try {
-          const response = await fetcher(`https://api.kraken.com/0/public/Ticker?${query}`);
-          if (!response.ok) continue;
+          const response = await fetcher(`https://api.kraken.com/0/public/Ticker?${query}`, {
+            signal: AbortSignal.timeout(10_000),
+            cache: "no-store",
+          });
+          if (!response.ok) {
+            await response.body?.cancel().catch(() => {});
+            continue;
+          }
           const payload = await response.json();
           if (!Array.isArray(payload?.error) || payload.error.length) continue;
           for (const symbol of batch) {

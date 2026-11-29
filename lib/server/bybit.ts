@@ -12,7 +12,10 @@ async function fetchMarket(resource: "tickers" | "kline" | "instruments-info", p
   const response = await fetcher(`${BYBIT_API}/v5/market/${resource}?${params}`, {
     cache: "no-store", redirect: "error", signal: AbortSignal.timeout(7000),
   });
-  if (!response.ok) throw new Error(`Bybit returned HTTP ${response.status}.`);
+  if (!response.ok) {
+    await response.body?.cancel().catch(() => {});
+    throw new Error(`Bybit returned HTTP ${response.status}.`);
+  }
   const body = await response.json();
   if (body?.retCode !== 0 || !Array.isArray(body.result?.list))
     throw new Error("Invalid Bybit market response.");

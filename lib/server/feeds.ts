@@ -284,7 +284,10 @@ async function cached<T>(key: string, ttl: number, load: () => Promise<T>): Prom
 
 async function text(url: string, fetcher: typeof fetch = fetch): Promise<string> {
   const response = await fetcher(url, { headers: UA, signal: AbortSignal.timeout(15_000), cache: "no-store", redirect: "follow" });
-  if (!response.ok) throw new Error(`${new URL(url).hostname} responded with HTTP ${response.status}`);
+  if (!response.ok) {
+    await response.body?.cancel().catch(() => {});
+    throw new Error(`${new URL(url).hostname} responded with HTTP ${response.status}`);
+  }
   return response.text();
 }
 

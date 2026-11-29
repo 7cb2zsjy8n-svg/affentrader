@@ -1,5 +1,5 @@
 "use client";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useMemo, useRef, useState } from "react";
 import {
   Activity,
   BarChart3,
@@ -78,6 +78,11 @@ const PANEL_ACTIONS: ReadonlyArray<{
 
 export function CommandPalette() {
   const open = useChartStore((s) => s.commandPaletteOpen);
+  if (!open) return null;
+  return <CommandPaletteModal />;
+}
+
+function CommandPaletteModal() {
   const symbol = useChartStore((s) => s.symbol);
   const timeframe = useChartStore((s) => s.timeframe);
   const aiAnalysisOn = useChartStore((s) => s.aiAnalysisOn);
@@ -91,14 +96,7 @@ export function CommandPalette() {
 
   const close = useCallback(() => {
     useChartStore.getState().set({ commandPaletteOpen: false });
-    setQuery("");
-    setActiveIndex(0);
   }, []);
-
-  useEffect(() => {
-    if (!open) return;
-    setActiveIndex(0);
-  }, [open, query]);
 
   const actions = useMemo<PaletteAction[]>(() => {
     const q = query.trim();
@@ -199,6 +197,7 @@ export function CommandPalette() {
           ? "AI Chartanalyse ausblenden (Zeichnungen entfernen)"
           : "AI Chartanalyse starten (Struktur, OB/FVG, Trendlinien & Setup)",
         hint: "Zeichnet direkt im Chart",
+        shortcut: "Alt+X",
         keywords: "ai ki chartanalyse analyse bos choch order block fvg trendlinie support resistance fib setup",
         icon: Sparkles,
         run: () => {
@@ -214,6 +213,7 @@ export function CommandPalette() {
           ? "Optionsflow / Put & Call Walls im Chart ausblenden"
           : "Optionsflow: Put/Call Walls, Gamma Flip & Max Pain anzeigen",
         hint: "Kein API-Key nötig",
+        shortcut: "Alt+W",
         keywords: "options optionsflow put call wall walls gex gamma flip max pain expected move overlay",
         icon: Layers,
         run: () => {
@@ -229,6 +229,7 @@ export function CommandPalette() {
           ? "Pattern Recognition im Chart ausblenden"
           : "Pattern Recognition einschalten (Candle- & Chart-Muster)",
         hint: "Erkennt Muster automatisch",
+        shortcut: "Alt+P",
         keywords: "pattern recognition muster candlestick chart engulfing hammer double top triangle flag",
         icon: ScanSearch,
         run: () => {
@@ -386,8 +387,6 @@ export function CommandPalette() {
     return [...items, ...filteredStatic, ...fallbackItems].slice(0, 24);
   }, [query, symbol, timeframe, aiAnalysisOn, optionsWallsOn, patternsOn, theme, replay]);
 
-  if (!open) return null;
-
   const clampedIndex = Math.min(activeIndex, Math.max(0, actions.length - 1));
   const runAction = (action: PaletteAction) => {
     close();
@@ -412,7 +411,10 @@ export function CommandPalette() {
           aria-label="Befehl oder Symbol suchen"
           placeholder="Symbol, Timeframe (z. B. 15m), Modul oder Aktion suchen…"
           value={query}
-          onChange={(e) => setQuery(e.target.value)}
+          onChange={(e) => {
+            setQuery(e.target.value);
+            setActiveIndex(0);
+          }}
           onKeyDown={(e) => {
             if (e.key === "ArrowDown" && actions.length > 0) {
               e.preventDefault();

@@ -112,7 +112,7 @@ function channelSlice(g:DrawingAlertGeometry,bars:readonly OHLCV[],timeframe:str
 }
 /** Resolved numeric levels/bounds, or undefined when the actual anchor history is unavailable. */
 export function drawingValues(c:DrawingAlertCondition,bars:readonly OHLCV[],timeframe:string,at:number):{levels:number[];low?:number;high?:number;active?:boolean;ranges?:[number,number][]}|undefined{
-  const g=c.geometry,[a,b,d,e]=g.anchors;
+  const g=c.geometry,[a,b]=g.anchors;
   let values:number[]=[];
   if(isFibDrawing(g.type)){
     const ratios=c.target.type==="all_levels"?g.levels.filter(l=>l.enabled).map(l=>l.ratio):c.target.type==="zone"?c.target.ratios!:[c.target.ratio!];

@@ -406,16 +406,20 @@ export function CompareButton() {
 
 export function CompareDialog() {
   const open = useChartStore((s) => s.compareOpen);
+  if (!open) return null;
+  return <CompareDialogModal />;
+}
+
+function CompareDialogModal() {
   const compares = useChartStore((s) => s.compares);
   const main = useChartStore((s) => s.symbol);
-  const catalog = useSymbolCatalog(open);
+  const catalog = useSymbolCatalog(true);
   const [mode, setMode] = useState<"symbol" | "formula">("symbol");
   const [symbol, setSymbol] = useState("ETHUSDT");
   const [expression, setExpression] = useState("");
   const [scale, setScale] = useState<CompareSeries["scale"]>("relative");
   const [error, setError] = useState("");
   const close = useCallback(() => useChartStore.getState().set({ compareOpen: false }), []);
-  if (!open) return null;
   const update = (id: string, patch: Partial<CompareSeries>) =>
     useChartStore.getState().set({
       compares: compares.map((c) => (c.id === id ? { ...c, ...patch } : c)),

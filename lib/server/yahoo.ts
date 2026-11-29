@@ -14,6 +14,7 @@ export const YAHOO_INTERVALS = ["1m", "2m", "5m", "15m", "30m", "60m", "90m", "1
 const MAX_SPAN_SECONDS = 60 * 365 * 86_400;
 
 const cache = new Map<string, { at: number; value: unknown }>();
+const inflight = new Map<string, Promise<unknown>>();
 function remember<T>(key: string, ttl: number, value: T): T {
   cache.set(key, { at: Date.now(), value });
   if (cache.size > 300) cache.delete(cache.keys().next().value!);
@@ -23,8 +24,20 @@ function recall<T>(key: string, ttl: number): T | undefined {
   const hit = cache.get(key);
   return hit && Date.now() - hit.at < ttl ? (hit.value as T) : undefined;
 }
+async function coalesce<T>(key: string, task: () => Promise<T>): Promise<T> {
+  const existing = inflight.get(key) as Promise<T> | undefined;
+  if (existing) return existing;
+  const promise = task();
+  inflight.set(key, promise);
+  try {
+    return await promise;
+  } finally {
+    inflight.delete(key);
+  }
+}
 export function clearYahooCache() {
   cache.clear();
+  inflight.clear();
 }
 
 async function getJson(path: string, fetcher: typeof fetch): Promise<unknown> {
@@ -42,6 +55,7 @@ async function getJson(path: string, fetcher: typeof fetch): Promise<unknown> {
         const body = await response.json().catch(() => null);
         return body ?? { chart: { error: { description: "Symbol not found." } } };
       }
+      await response.body?.cancel().catch(() => {});
       last = new Error(`Yahoo Finance responded with HTTP ${response.status}`);
     } catch (error) {
       last = error;
@@ -74,17 +88,19 @@ export async function yahooChart(r: ChartRequest, fetcher: typeof fetch = fetch)
   const key = `chart:${JSON.stringify(r)}`;
   const hit = recall<YahooChart>(key, 15_000);
   if (hit) return hit;
-  const daily = ["1d", "5d", "1wk", "1mo", "3mo"].includes(r.interval);
-  const params = new URLSearchParams({
-    interval: r.interval,
-    period1: String(Math.floor(r.period1)),
-    period2: String(Math.floor(r.period2)),
-    includePrePost: String(r.extended && !daily),
-    events: daily ? "div|split" : "",
+  return coalesce(key, async () => {
+    const daily = ["1d", "5d", "1wk", "1mo", "3mo"].includes(r.interval);
+    const params = new URLSearchParams({
+      interval: r.interval,
+      period1: String(Math.floor(r.period1)),
+      period2: String(Math.floor(r.period2)),
+      includePrePost: String(r.extended && !daily),
+      events: daily ? "div|split" : "",
+    });
+    if (!daily) params.delete("events");
+    const json = await getJson(`/v8/finance/chart/${encodeURIComponent(r.ticker)}?${params}`, fetcher);
+    return remember(key, 15_000, parseChart(json));
   });
-  if (!daily) params.delete("events");
-  const json = await getJson(`/v8/finance/chart/${encodeURIComponent(r.ticker)}?${params}`, fetcher);
-  return remember(key, 15_000, parseChart(json));
 }
 
 const SPARK_BATCH = 20;
@@ -101,8 +117,10 @@ export async function yahooSpark(tickers: string[], fetcher: typeof fetch = fetc
       Object.assign(merged, hit);
       continue;
     }
-    const params = new URLSearchParams({ symbols: chunk.join(","), range: "1d", interval: "5m" });
-    const parsed = remember(key, 5_000, parseSpark(await getJson(`/v8/finance/spark?${params}`, fetcher)));
+    const parsed = await coalesce(key, async () => {
+      const params = new URLSearchParams({ symbols: chunk.join(","), range: "1d", interval: "5m" });
+      return remember(key, 5_000, parseSpark(await getJson(`/v8/finance/spark?${params}`, fetcher)));
+    });
     Object.assign(merged, parsed);
   }
   return merged;
@@ -114,6 +132,8 @@ export async function yahooSearch(query: string, fetcher: typeof fetch = fetch):
   const key = `search:${q.toLowerCase()}`;
   const hit = recall<YahooSearchHit[]>(key, 300_000);
   if (hit) return hit;
-  const params = new URLSearchParams({ q, quotesCount: "15", newsCount: "0" });
-  return remember(key, 300_000, parseSearch(await getJson(`/v1/finance/search?${params}`, fetcher)));
+  return coalesce(key, async () => {
+    const params = new URLSearchParams({ q, quotesCount: "15", newsCount: "0" });
+    return remember(key, 300_000, parseSearch(await getJson(`/v1/finance/search?${params}`, fetcher)));
+  });
 }

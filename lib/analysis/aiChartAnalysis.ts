@@ -667,7 +667,18 @@ export function analyzeChart(params: {
   now?: number;
 }): AiChartAnalysisReport {
   const now = params.now ?? Date.now();
-  const windowBars = params.bars.length > 260 ? params.bars.slice(-260) : params.bars;
+  const rawSlice = params.bars.length > 260 ? params.bars.slice(-260) : params.bars;
+  const windowBars = rawSlice.filter(
+    (b) =>
+      b &&
+      Number.isFinite(b.time) &&
+      Number.isFinite(b.open) &&
+      Number.isFinite(b.high) &&
+      Number.isFinite(b.low) &&
+      Number.isFinite(b.close) &&
+      b.close > 0 &&
+      b.high >= b.low,
+  );
   const last = windowBars[windowBars.length - 1];
   const lastPrice = last?.close ?? 0;
 

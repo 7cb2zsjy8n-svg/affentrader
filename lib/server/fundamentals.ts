@@ -710,7 +710,10 @@ export async function fetchSecEdgarForm4Summary(
       headers: { Accept: "application/json" },
       timeoutMs: 5_500,
     });
-    if (!response.ok) return null;
+    if (!response.ok) {
+      await response.body?.cancel().catch(() => {});
+      return null;
+    }
     const data = (await response.json()) as {
       filings?: {
         recent?: {

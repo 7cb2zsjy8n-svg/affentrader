@@ -10,10 +10,13 @@ export async function GET(request: Request) {
     return Response.json({ error: "Same-origin requests only." }, { status: 403, headers });
   }
   const url = new URL(request.url);
-  const symbol = url.searchParams.get("symbol") ?? "";
-  const expiry = url.searchParams.get("expiry") ?? "near";
+  const symbol = (url.searchParams.get("symbol") ?? "").trim();
+  const expiry = (url.searchParams.get("expiry") ?? "near").trim();
   if (!symbol || symbol.length > 32) {
     return Response.json({ error: "Symbol erforderlich." }, { status: 400, headers });
+  }
+  if (expiry !== "near" && expiry !== "nearest" && !/^\d{4}-\d{2}-\d{2}$/.test(expiry)) {
+    return Response.json({ error: "Ungültiger Verfallstermin." }, { status: 400, headers });
   }
   try {
     const data = await optionsChainRequest(symbol, expiry, request.signal);

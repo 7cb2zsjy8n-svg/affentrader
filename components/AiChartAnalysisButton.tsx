@@ -1,6 +1,6 @@
 "use client";
 import { useMemo, useState } from "react";
-import { Activity, BellPlus, EyeOff, RefreshCw, Sparkles, TrendingUp, X } from "lucide-react";
+import { Activity, BellPlus, Check, Copy, EyeOff, RefreshCw, Sparkles, TrendingUp, X } from "lucide-react";
 import { useDismiss } from "./WorkspaceMenus";
 import { useChartStore } from "@/stores/useChartStore";
 import {
@@ -34,15 +34,19 @@ export function AiChartAnalysisButton() {
   const on = useChartStore((s) => s.aiAnalysisOn);
   const layers = useChartStore((s) => s.aiAnalysisLayers);
   const report = useChartStore((s) => s.aiAnalysisReport);
-  const candles = useChartStore((s) => s.candles);
+  const barCount = useChartStore((s) => s.candles.length);
+  const lastClosedTime = useChartStore((s) => s.candles[s.candles.length - 2]?.time ?? 0);
   const symbol = useChartStore((s) => s.symbol);
   const timeframe = useChartStore((s) => s.timeframe);
   const [open, setOpen] = useState(false);
   const ref = useDismiss(open, () => setOpen(false));
 
-  // Zero-look-ahead walk-forward backtest on the active chart's loaded history (only computed while popover is open)
+  // Zero-look-ahead walk-forward backtest on the active chart's loaded history
+  // Keyed on closed-bar fingerprint so live intra-bar price ticks never trigger 360-bar recomputes
+  const hasReport = Boolean(report);
   const historyBacktest = useMemo(() => {
-    if (!open || !report || candles.length < 75) return null;
+    if (!open || !hasReport || barCount < 75 || lastClosedTime < 0) return null;
+    const candles = useChartStore.getState().candles;
     const windowBars = candles.length > 360 ? candles.slice(-360) : candles;
     return backtestAiChartAnalysis({
       symbol,
@@ -55,7 +59,7 @@ export function AiChartAnalysisButton() {
       maxHoldBars: 36,
       roundTripCostBps: 10,
     });
-  }, [open, report, candles, symbol, timeframe]);
+  }, [open, hasReport, barCount, lastClosedTime, symbol, timeframe]);
 
   const triggerAnalysis = () => {
     const state = useChartStore.getState();
@@ -120,6 +124,37 @@ export function AiChartAnalysisButton() {
     if (report) stageAiTradeTicket(report);
     else useChartStore.getState().set({ bottomOpen: true, bottomTab: "trading" });
     setOpen(false);
+  };
+
+  const [copied, setCopied] = useState(false);
+  const copyReport = async () => {
+    if (!report || typeof navigator === "undefined" || !navigator.clipboard) return;
+    const lines = [
+      `AffenTerminal AI Analyse v2 — ${symbolLabel(symbol)} (${timeframe})`,
+      `Setup: ${report.setupQuality} | Bias: ${report.bias.toUpperCase()} (${report.confidence}%)`,
+      `Headline: ${report.headline}`,
+      `Metriken: ADX(14) ${report.adx14.toFixed(0)} | RSI(14) ${report.rsi14 !== null ? report.rsi14.toFixed(1) : "—"} | Rel. Vol ${report.relativeVolume.toFixed(1)}x | ATR ${report.atrPct.toFixed(2)}%`,
+      ...report.bullets.map((b) => `- ${b}`),
+    ];
+    if (report.tradePlan) {
+      const p = report.tradePlan;
+      lines.push(
+        `Trade-Plan (${p.direction.toUpperCase()} · ${p.entryMode}): Entry ${fmtPrice(p.entryLow)}-${fmtPrice(p.entryHigh)} | SL ${fmtPrice(p.stopLoss)} | TP1 ${fmtPrice(p.target1)} (${p.riskReward1.toFixed(1)}R) | TP2 ${fmtPrice(p.target2)} (${p.riskReward2.toFixed(1)}R)`,
+      );
+    }
+    if (historyBacktest && historyBacktest.trades > 0) {
+      lines.push(
+        `Chart-Backtest (${Math.min(barCount, 360)} Kerzen, Zero-Look-Ahead): ${historyBacktest.trades} Trades | WR ${historyBacktest.winRatePct.toFixed(0)}% | PF ${historyBacktest.profitFactor >= 99 ? "∞" : historyBacktest.profitFactor.toFixed(2)} | Gesamt ${historyBacktest.totalR >= 0 ? "+" : ""}${historyBacktest.totalR.toFixed(1)}R | MaxDD ${historyBacktest.maxDrawdownR.toFixed(1)}R`,
+      );
+    }
+    try {
+      await navigator.clipboard.writeText(lines.join("\n"));
+      setCopied(true);
+      useChartStore.getState().toast("AI-Analyse kopiert", "Zusammenfassung liegt in der Zwischenablage.", "success");
+      setTimeout(() => setCopied(false), 1800);
+    } catch {
+      useChartStore.getState().toast("Kopieren fehlgeschlagen", "Zwischenablage nicht verfügbar.", "error");
+    }
   };
 
   const biasText =
@@ -293,7 +328,7 @@ export function AiChartAnalysisButton() {
                 <div className="ai-bt-strip" aria-label="Walk-Forward Backtest auf Chart-Historie">
                   <div className="ai-bt-head">
                     <strong>
-                      <Activity size={12} /> Chart-Backtest ({Math.min(candles.length, 360)} Kerzen)
+                      <Activity size={12} /> Chart-Backtest ({Math.min(barCount, 360)} Kerzen)
                     </strong>
                     <span className="mono">
                       {historyBacktest.trades > 0
@@ -332,11 +367,15 @@ export function AiChartAnalysisButton() {
               <div className="ai-analysis-footer">
                 <button type="button" className="button" onClick={reanalyze}>
                   <RefreshCw size={13} />
-                  <span>Neu analysieren</span>
+                  <span>Neu</span>
+                </button>
+                <button type="button" className="button" onClick={() => void copyReport()} aria-label="AI-Analyse kopieren">
+                  {copied ? <Check size={13} /> : <Copy size={13} />}
+                  <span>{copied ? "Kopiert" : "Kopieren"}</span>
                 </button>
                 <button type="button" className="button" onClick={clearAnalysis}>
                   <EyeOff size={13} />
-                  <span>Zeichnungen ausblenden</span>
+                  <span>Ausblenden</span>
                 </button>
               </div>
               <p className="ai-disclaimer">

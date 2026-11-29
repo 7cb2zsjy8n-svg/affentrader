@@ -96,7 +96,10 @@ export async function fetchChokepointMarineConditions(
       headers: { Accept: "application/json" },
       signal: AbortSignal.timeout(5_500),
     });
-    if (!res.ok) return [];
+    if (!res.ok) {
+      await res.body?.cancel().catch(() => {});
+      return [];
+    }
     const json = (await res.json()) as unknown;
     const items = Array.isArray(json) ? json : [json];
 

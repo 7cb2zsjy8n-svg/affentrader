@@ -14,8 +14,11 @@ export async function alpacaBarsRequest(input: unknown, fetcher: typeof fetch = 
   let response: Response;
   try { response = await fetcher(`https://data.alpaca.markets/v2/stocks/bars?${query}`, { headers: { "APCA-API-KEY-ID": q.credentials.key, "APCA-API-SECRET-KEY": q.credentials.secret }, cache: "no-store", signal: AbortSignal.timeout(20_000), redirect: "error" }); }
   catch { throw new HttpError(503, "Alpaca stock history could not be reached."); }
-  if (!response.ok) throw new HttpError([401, 403, 429].includes(response.status) ? response.status : 503,
-    feed === "sip" && response.status === 403 ? "Alpaca denied SIP history access. Check your credentials and data permissions." : alpacaError(response.status));
+  if (!response.ok) {
+    await response.body?.cancel().catch(() => {});
+    throw new HttpError([401, 403, 429].includes(response.status) ? response.status : 503,
+      feed === "sip" && response.status === 403 ? "Alpaca denied SIP history access. Check your credentials and data permissions." : alpacaError(response.status));
+  }
   let body: { bars?: Record<string, unknown[]>; next_page_token?: unknown };
   try { body = await response.json(); } catch { throw new HttpError(502, "Invalid IEX history response."); }
   if (!body || typeof body !== "object" || !body.bars || !Array.isArray(body.bars[q.ticker]) && body.bars[q.ticker] !== undefined) throw new HttpError(502, "Invalid IEX history response.");

@@ -148,7 +148,10 @@ export async function fetchOpenInsiderBuys(
       headers: BROWSER_HEADERS,
       signal: AbortSignal.timeout(7_000),
     });
-    if (!res.ok) return [];
+    if (!res.ok) {
+      await res.body?.cancel().catch(() => {});
+      return [];
+    }
     const html = await res.text();
     const filings = parseOpenInsiderHtml(html, clean).slice(0, 10);
     setBoundedCache(openInsiderCache, clean, { at: now, filings }, 250);
@@ -266,7 +269,10 @@ export async function fetchFinvizSnapshot(
       headers: BROWSER_HEADERS,
       signal: AbortSignal.timeout(6_500),
     });
-    if (!res.ok) return null;
+    if (!res.ok) {
+      await res.body?.cancel().catch(() => {});
+      return null;
+    }
     const html = await res.text();
     const data = parseFinvizHtml(html);
     setBoundedCache(finvizCache, clean, { at: now, data }, 250);

@@ -1,5 +1,5 @@
 "use client";
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import type { Vela } from "@luxalgo/vela";
 import { marketService } from "@/lib/market/service";
 import { useChartStore } from "@/stores/useChartStore";
@@ -177,8 +177,12 @@ export function useOverlays(chart: Vela | null) {
     const schedule = () => {
       if (!timer) timer = setTimeout(run, 600);
     };
+    const onLiveTick = () => {
+      if (typeof document !== "undefined" && document.hidden) return;
+      schedule();
+    };
     schedule();
-    const off = marketService.subscribe(symbol, timeframe, schedule);
+    const off = marketService.subscribe(symbol, timeframe, onLiveTick);
     return () => {
       if (timer) clearTimeout(timer);
       off();
@@ -289,6 +293,16 @@ export function useOverlays(chart: Vela | null) {
   const optionsWallsOn = useChartStore((s) => s.optionsWallsOn);
   const optionsWallsConfig = useChartStore((s) => s.optionsWallsConfig);
   const optionsHasBars = useChartStore((s) => s.candles.length > 0);
+  const optionsAnalyticsRef = useRef<{
+    symbol: string;
+    expiry: "near" | "nearest";
+    data: import("@/lib/market/optionsAnalytics").OptionsAnalytics;
+  } | null>(null);
+  const optionsConfigRef = useRef(optionsWallsConfig);
+  optionsConfigRef.current = optionsWallsConfig;
+
+  const optionsExpiry: "near" | "nearest" = optionsWallsConfig.expiryMode === "nearest" ? "nearest" : "near";
+
   useEffect(() => {
     const target = resolveOptionsTarget(symbol);
     if (!chart || !optionsWallsOn || replay || !target) {
@@ -296,7 +310,6 @@ export function useOverlays(chart: Vela | null) {
       return;
     }
     let cancelled = false;
-    const expiry = optionsWallsConfig.expiryMode === "nearest" ? "nearest" : "near";
     const resolveChartPrice = (): number | undefined => {
       const state = useChartStore.getState();
       const q = state.quotes[symbol]?.price;
@@ -310,13 +323,14 @@ export function useOverlays(chart: Vela | null) {
         : target.display
       : undefined;
     const load = () => {
-      fetchOptionsChain(symbol, expiry)
+      fetchOptionsChain(symbol, optionsExpiry)
         .then((analytics) => {
           if (!cancelled) {
+            optionsAnalyticsRef.current = { symbol, expiry: optionsExpiry, data: analytics };
             setOverlay(
               PRIMARY_CELL,
               "options",
-              optionsWallOverlays(analytics, optionsWallsConfig, {
+              optionsWallOverlays(analytics, optionsConfigRef.current, {
                 chartPrice: resolveChartPrice(),
                 scaleToChartPrice: target.scaleToChartPrice,
                 sourceTag,
@@ -338,11 +352,40 @@ export function useOverlays(chart: Vela | null) {
       clearInterval(timer);
       setOverlay(PRIMARY_CELL, "options", []);
     };
-  }, [chart, optionsWallsOn, optionsWallsConfig, symbol, replay, optionsHasBars]);
+  }, [chart, optionsWallsOn, optionsExpiry, symbol, replay, optionsHasBars]);
+
+  // Repaint Options Walls synchronously when visibility toggles change (no refetch, no flicker)
+  useEffect(() => {
+    const target = resolveOptionsTarget(symbol);
+    const cached = optionsAnalyticsRef.current;
+    if (!chart || !optionsWallsOn || replay || !target || !cached) return;
+    if (cached.symbol !== symbol || cached.expiry !== optionsExpiry) return;
+    const state = useChartStore.getState();
+    const q = state.quotes[symbol]?.price;
+    const last = state.candles[state.candles.length - 1]?.close;
+    const chartPrice = q && q > 0 ? q : last && last > 0 ? last : undefined;
+    const sourceTag = target.mappedFrom
+      ? target.scaleToChartPrice
+        ? `${target.display}→Chart`
+        : target.display
+      : undefined;
+    setOverlay(
+      PRIMARY_CELL,
+      "options",
+      optionsWallOverlays(cached.data, optionsWallsConfig, {
+        chartPrice,
+        scaleToChartPrice: target.scaleToChartPrice,
+        sourceTag,
+      }),
+    );
+  }, [chart, optionsWallsOn, optionsWallsConfig, optionsExpiry, symbol, replay]);
 
   // Zero-API-key Institutional AI Chart Analysis (Structure, Trendlines, Supply/Demand, FVGs, Fib, S/R, POC & Trade Setup).
   const aiAnalysisOn = useChartStore((s) => s.aiAnalysisOn);
   const aiAnalysisLayers = useChartStore((s) => s.aiAnalysisLayers);
+  const aiLayersRef = useRef(aiAnalysisLayers);
+  aiLayersRef.current = aiAnalysisLayers;
+
   useEffect(() => {
     if (!chart || !aiAnalysisOn || replay) {
       setOverlay(PRIMARY_CELL, "ai-analysis", []);
@@ -376,10 +419,11 @@ export function useOverlays(chart: Vela | null) {
         optionsScale: optScale,
       });
       state.set({ aiAnalysisReport: report });
-      setOverlay(PRIMARY_CELL, "ai-analysis", buildAiAnalysisOverlays(report, aiAnalysisLayers));
+      setOverlay(PRIMARY_CELL, "ai-analysis", buildAiAnalysisOverlays(report, aiLayersRef.current));
     };
 
     const schedule = () => {
+      if (typeof document !== "undefined" && document.hidden) return;
       if (!timer) timer = setTimeout(runAnalysis, 250);
     };
 
@@ -408,5 +452,13 @@ export function useOverlays(chart: Vela | null) {
       off();
       setOverlay(PRIMARY_CELL, "ai-analysis", []);
     };
-  }, [chart, aiAnalysisOn, aiAnalysisLayers, symbol, timeframe, epoch, replay, optionsHasBars]);
+  }, [chart, aiAnalysisOn, symbol, timeframe, epoch, replay, optionsHasBars]);
+
+  // Repaint AI Chart Analysis overlays synchronously when layer toggles change (no re-analysis / options refetch)
+  useEffect(() => {
+    if (!chart || !aiAnalysisOn || replay) return;
+    const report = useChartStore.getState().aiAnalysisReport;
+    if (!report || report.symbol !== symbol || report.timeframe !== timeframe) return;
+    setOverlay(PRIMARY_CELL, "ai-analysis", buildAiAnalysisOverlays(report, aiAnalysisLayers));
+  }, [chart, aiAnalysisOn, aiAnalysisLayers, symbol, timeframe, replay]);
 }

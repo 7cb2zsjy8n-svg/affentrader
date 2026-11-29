@@ -347,7 +347,7 @@ export function footprintTextPlan(ctx: CanvasRenderingContext2D, args: RendererL
 }
 /** Side candle, classified volume cells and a total-volume POC box in every mode. */
 export function paintFootprintBar(ctx: CanvasRenderingContext2D, args: RendererLayerArgs, bar: FootprintBar, candle: Pick<OHLCV, "open" | "high" | "low" | "close"> | undefined, step: number, style: FootprintPreferences, placement?: FootprintPlacement, normalizationMaximum?: number, cellFontSize?: number, plannedTextSize?: number | null) {
-  const { coords, scale, bounds } = args, slot = coords.pxPerBar(), { width, x, center, half } = footprintBarGeometry(args, bar.time, placement), candleX = placement ? x : center - half - 7;
+  const { coords, scale, bounds } = args, { width, x, center, half } = footprintBarGeometry(args, bar.time, placement), candleX = placement ? x : center - half - 7;
   if (placement ? center + half < 0 || center - half > coords.width : x < -width || x > coords.width + width) return;
   if (!placement && footprintRevealTarget(footprintRawSpacing(args), true) <= .01) {
     if (style.candleVisible && candle) { ctx.save(); paintSideCandle(ctx, args, candle, style, x, footprintCandleHalfWidth(args) * 2); ctx.restore(); }

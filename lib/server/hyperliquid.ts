@@ -23,9 +23,11 @@ function remember<T>(key: string, value: T): T {
 export function clearHyperliquidCache() {
   cache.clear();
   rangeCache.clear();
+  candlePending.clear();
 }
 const rangeCache = new Map<string, { bars: OHLCV[]; range: QuoteRange }>();
 const rangePending = new Map<string, Promise<QuoteRange>>();
+const candlePending = new Map<string, Promise<unknown>>();
 let activeRanges = 0;
 const rangeWaiters: (() => void)[] = [];
 async function rangeSlot<T>(work: () => Promise<T>): Promise<T> {
@@ -71,7 +73,10 @@ export async function info(body: Record<string, unknown>, fetcher: typeof fetch 
     signal: AbortSignal.timeout(15_000),
     cache: "no-store",
   });
-  if (!response.ok) throw new Error(`Hyperliquid responded with HTTP ${response.status}`);
+  if (!response.ok) {
+    await response.body?.cancel().catch(() => {});
+    throw new Error(`Hyperliquid responded with HTTP ${response.status}`);
+  }
   return await response.json();
 }
 
@@ -94,19 +99,26 @@ export function validateCandleRequest(r: CandleRequest, now = Date.now()): void 
 
 export async function hyperliquidCandles(r: CandleRequest, fetcher: typeof fetch = fetch): Promise<unknown> {
   validateCandleRequest(r);
-  const key = `c:${r.coin}:${r.interval}:${r.startTime}:${r.endTime}`;
+  const startTime = Math.floor(r.startTime);
+  const endTime = Math.floor(r.endTime);
+  const key = `c:${r.coin}:${r.interval}:${startTime}:${endTime}`;
   const hit = recall<unknown>(key, 5_000);
   if (hit) return hit;
-  return remember(
-    key,
-    await info(
-      {
-        type: "candleSnapshot",
-        req: { coin: r.coin, interval: r.interval, startTime: Math.floor(r.startTime), endTime: Math.floor(r.endTime) },
-      },
-      fetcher,
-    ),
-  );
+  const pending = candlePending.get(key);
+  if (pending) return pending;
+  const task = info(
+    {
+      type: "candleSnapshot",
+      req: { coin: r.coin, interval: r.interval, startTime, endTime },
+    },
+    fetcher,
+  ).then((data) => remember(key, data));
+  candlePending.set(key, task);
+  try {
+    return await task;
+  } finally {
+    candlePending.delete(key);
+  }
 }
 
 interface DexRow {

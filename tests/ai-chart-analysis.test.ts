@@ -232,5 +232,37 @@ describe("AI Chart Analysis v2 engine & automated drawings", () => {
     });
     expect(earlyA.allTrades).toEqual(earlyB.allTrades);
   });
+
+  it("sanitizes corrupt NaN/negative/inverted bars and flat zero-range bars without NaN leakage", () => {
+    const valid = makeBreakoutBars("up", 60);
+    const corrupted: OHLCV[] = [
+      ...valid.slice(0, 20),
+      { time: 1_730_000_000, open: Number.NaN, high: 120, low: 100, close: 110, volume: 1000 },
+      { time: 1_730_086_400, open: 100, high: 90, low: 110, close: 100, volume: 1000 },
+      { time: 1_730_172_800, open: 0, high: 0, low: 0, close: -5, volume: 0 },
+      ...valid.slice(20),
+    ];
+    const report = analyzeChart({ symbol: "YF:SPY", timeframe: "1D", bars: corrupted });
+    expect(Number.isFinite(report.confidence)).toBe(true);
+    expect(Number.isFinite(report.adx14)).toBe(true);
+    expect(Number.isFinite(report.atr14)).toBe(true);
+    expect(Number.isFinite(report.efficiencyRatio)).toBe(true);
+    expect(Number.isFinite(report.relativeVolume)).toBe(true);
+
+    // Completely flat bars (zero price range, zero volume) must stay finite and return WAIT
+    const flat: OHLCV[] = Array.from({ length: 80 }, (_, i) => ({
+      time: 1_730_000_000 + i * 3600,
+      open: 100,
+      high: 100,
+      low: 100,
+      close: 100,
+      volume: 0,
+    }));
+    const flatReport = analyzeChart({ symbol: "FLAT", timeframe: "1h", bars: flat });
+    expect(flatReport.setupQuality).toBe("WAIT");
+    expect(flatReport.tradePlan).toBeNull();
+    expect(Number.isFinite(flatReport.atr14) && flatReport.atr14 > 0).toBe(true);
+    expect(Number.isFinite(flatReport.adx14)).toBe(true);
+  });
 });
 

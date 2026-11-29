@@ -1,5 +1,5 @@
 "use client";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
   canInstall,
   disablePush,
@@ -21,8 +21,10 @@ export function usePwa() {
   const [installable, setInstallable] = useState(false);
   const [push, setPush] = useState<PushState>("unsupported");
   const [busy, setBusy] = useState(false);
+  const mountedRef = useRef(true);
   const key = useServerStore((s) => s.key);
   useEffect(() => {
+    mountedRef.current = true;
     if (!started) {
       started = true;
       void registerServiceWorker();
@@ -32,9 +34,20 @@ export function usePwa() {
       });
     }
     setInstallable(canInstall());
-    const off = onInstallAvailable(() => setInstallable(canInstall()));
-    void pushState().then(setPush);
-    return off;
+    const off = onInstallAvailable(() => {
+      if (mountedRef.current) setInstallable(canInstall());
+    });
+    void pushState()
+      .then((next) => {
+        if (mountedRef.current) setPush(next);
+      })
+      .catch(() => {
+        if (mountedRef.current) setPush("unsupported");
+      });
+    return () => {
+      mountedRef.current = false;
+      off();
+    };
   }, []);
   const togglePush = useCallback(async () => {
     const toast = useChartStore.getState().toast;
@@ -55,8 +68,11 @@ export function usePwa() {
     } catch (error) {
       toast("Notifications unavailable", error instanceof Error ? error.message : String(error), "error");
     } finally {
-      setBusy(false);
-      setPush(await pushState());
+      const next = await pushState().catch(() => "unsupported" as PushState);
+      if (mountedRef.current) {
+        setBusy(false);
+        setPush(next);
+      }
     }
   }, [key, push]);
   return {

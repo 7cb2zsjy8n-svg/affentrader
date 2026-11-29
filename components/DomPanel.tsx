@@ -85,7 +85,12 @@ export function DomPanel() {
     columnPointerCleanup.current=cleanup;document.addEventListener("pointerup",drop);document.addEventListener("pointercancel",cleanup);
   };
   const venueGrid = useDomPriceGrid(symbol,lineage,!simulation && !replay && mode!=="replay" && dataSource==="exchange");
-  useEffect(() => { const timer = setInterval(() => setNow(Date.now()), 500); return () => clearInterval(timer); }, []);
+  useEffect(() => {
+    const timer = setInterval(() => {
+      if (typeof document === "undefined" || !document.hidden) setNow(Date.now());
+    }, 500);
+    return () => clearInterval(timer);
+  }, []);
   const unavailable = depthBookStatus(book, { symbol, replay: replay || mode === "replay", simulation, now });
   useEffect(() => {
     if (unavailable || !book) return;

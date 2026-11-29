@@ -28,9 +28,13 @@ import { useChartStore } from "@/stores/useChartStore";
 import { useLinkStore } from "@/stores/useLinkStore";
 import { INDICATORS } from "@/lib/indicators/catalog";
 import { indicatorHandles } from "@/hooks/useVelaChart";
+import { useOptionsChain } from "@/hooks/useOptionsChain";
 import { PRIMARY_CELL } from "@/hooks/useOverlays";
 import { setOverlay } from "@/lib/chart/overlays";
 import {
+  computeOptionsPriceScale,
+  formatCompactCount,
+  formatCompactUsd,
   resolveOptionsTarget,
   type OptionsWallsOverlayConfig,
 } from "@/lib/market/optionsAnalytics";
@@ -117,11 +121,17 @@ function fmtAiPrice(p: number): string {
 }
 
 export function IndicatorPicker() {
-  const open = useChartStore((s) => s.indicatorsOpen),
-    smartTab = useChartStore((s) => s.indicatorsSmartTab),
+  const open = useChartStore((s) => s.indicatorsOpen);
+  if (!open) return null;
+  return <IndicatorPickerModal />;
+}
+
+function IndicatorPickerModal() {
+  const smartTab = useChartStore((s) => s.indicatorsSmartTab),
     symbol = useChartStore((s) => s.symbol),
     timeframe = useChartStore((s) => s.timeframe),
-    candles = useChartStore((s) => s.candles),
+    barCount = useChartStore((s) => s.candles.length),
+    lastClosedTime = useChartStore((s) => s.candles[s.candles.length - 2]?.time ?? 0),
     extras = useChartStore((s) => s.nativeCatalog),
     active = useChartStore((s) => s.indicators),
     optionsWallsOn = useChartStore((s) => s.optionsWallsOn),
@@ -136,7 +146,8 @@ export function IndicatorPicker() {
     [category, setCategory] = useState("All studies");
   const patternList = useMemo(() => allPatternIds(), []);
   const smartAiBacktest = useMemo(() => {
-    if (!open || smartTab !== "ai" || candles.length < 75) return null;
+    if (smartTab !== "ai" || barCount < 75 || lastClosedTime < 0) return null;
+    const candles = useChartStore.getState().candles;
     const windowBars = candles.length > 360 ? candles.slice(-360) : candles;
     return backtestAiChartAnalysis({
       symbol,
@@ -149,12 +160,13 @@ export function IndicatorPicker() {
       maxHoldBars: 36,
       roundTripCostBps: 10,
     });
-  }, [open, smartTab, candles, symbol, timeframe]);
+  }, [smartTab, barCount, lastClosedTime, symbol, timeframe]);
+  const optionsExpiry = optionsWallsConfig.expiryMode === "nearest" ? "nearest" : "near";
+  const optionsChain = useOptionsChain(symbol, optionsExpiry, smartTab === "options");
   const close = useCallback(
     () => useChartStore.getState().set({ indicatorsOpen: false, indicatorsSmartTab: null }),
     [],
   );
-  if (!open) return null;
 
   const setSmartTab = (tab: "options" | "ai" | "patterns" | null) =>
     useChartStore.getState().set({ indicatorsSmartTab: smartTab === tab ? null : tab });
@@ -449,6 +461,124 @@ export function IndicatorPicker() {
                   <option value="nearest">Nächster Verfall</option>
                 </select>
               </label>
+              {optionsChain.data ? (() => {
+                const d = optionsChain.data;
+                const state = useChartStore.getState();
+                const qPrice = state.quotes[symbol]?.price;
+                const cPrice = state.candles[state.candles.length - 1]?.close;
+                const refPrice = qPrice && qPrice > 0 ? qPrice : cPrice;
+                const scale = computeOptionsPriceScale(d.spot, refPrice, Boolean(optionsTarget?.scaleToChartPrice));
+                const createWallAlert = (label: string, level: number) => {
+                  useChartStore.getState().set({
+                    alertDraft: {
+                      symbol,
+                      name: `${d.display} ${label} (${fmtAiPrice(level)})`,
+                      price: level,
+                      source: "manual",
+                    },
+                  });
+                  close();
+                };
+                return (
+                  <div className="options-popover-summary">
+                    <div className="options-popover-meta">
+                      <span>
+                        {d.display} · {d.includedExpirations.length} Verfall{d.includedExpirations.length === 1 ? "" : "e"}
+                      </span>
+                      <button
+                        type="button"
+                        className="icon-button"
+                        aria-label="Optionsdaten aktualisieren"
+                        onClick={optionsChain.refresh}
+                      >
+                        <RefreshCw size={13} />
+                      </button>
+                    </div>
+                    <div className="options-mini-grid">
+                      <div className="options-mini-row call">
+                        <span>Call Wall</span>
+                        <span className="options-mini-val">
+                          <strong className="mono">
+                            {d.callWall
+                              ? `${fmtAiPrice(d.callWall.strike * scale)} (${formatCompactCount(d.callWall.openInterest)})`
+                              : "—"}
+                          </strong>
+                          {d.callWall ? (
+                            <button
+                              type="button"
+                              className="icon-button options-mini-alert"
+                              aria-label="Alarm auf Call Wall"
+                              onClick={() => createWallAlert("Call Wall", d.callWall!.strike * scale)}
+                            >
+                              <BellPlus size={12} />
+                            </button>
+                          ) : null}
+                        </span>
+                      </div>
+                      <div className="options-mini-row put">
+                        <span>Put Wall</span>
+                        <span className="options-mini-val">
+                          <strong className="mono">
+                            {d.putWall
+                              ? `${fmtAiPrice(d.putWall.strike * scale)} (${formatCompactCount(d.putWall.openInterest)})`
+                              : "—"}
+                          </strong>
+                          {d.putWall ? (
+                            <button
+                              type="button"
+                              className="icon-button options-mini-alert"
+                              aria-label="Alarm auf Put Wall"
+                              onClick={() => createWallAlert("Put Wall", d.putWall!.strike * scale)}
+                            >
+                              <BellPlus size={12} />
+                            </button>
+                          ) : null}
+                        </span>
+                      </div>
+                      <div className="options-mini-row gamma">
+                        <span>Gamma Flip</span>
+                        <span className="options-mini-val">
+                          <strong className="mono">{d.gammaFlip !== null ? fmtAiPrice(d.gammaFlip * scale) : "—"}</strong>
+                          {d.gammaFlip !== null ? (
+                            <button
+                              type="button"
+                              className="icon-button options-mini-alert"
+                              aria-label="Alarm auf Gamma Flip"
+                              onClick={() => createWallAlert("Gamma Flip", d.gammaFlip! * scale)}
+                            >
+                              <BellPlus size={12} />
+                            </button>
+                          ) : null}
+                        </span>
+                      </div>
+                      <div className="options-mini-row pain">
+                        <span>Max Pain</span>
+                        <span className="options-mini-val">
+                          <strong className="mono">{d.maxPain !== null ? fmtAiPrice(d.maxPain * scale) : "—"}</strong>
+                          {d.maxPain !== null ? (
+                            <button
+                              type="button"
+                              className="icon-button options-mini-alert"
+                              aria-label="Alarm auf Max Pain"
+                              onClick={() => createWallAlert("Max Pain", d.maxPain! * scale)}
+                            >
+                              <BellPlus size={12} />
+                            </button>
+                          ) : null}
+                        </span>
+                      </div>
+                      <div className="options-mini-row">
+                        <span>Net GEX / P/C</span>
+                        <strong className="mono">
+                          {formatCompactUsd(d.netGexUsd)} · {d.pcRatioOi !== null ? d.pcRatioOi.toFixed(2) : "—"}
+                        </strong>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })() : optionsChain.loading ? (
+                <p className="form-help" style={{ margin: 0 }}>Lade Live-Options-Levels…</p>
+              ) : null}
               <div className="indicator-smart-settings-actions">
                 <button type="button" className="button primary" onClick={openOptionsDashboard}>
                   <ExternalLink size={14} />
@@ -578,7 +708,7 @@ export function IndicatorPicker() {
                 <div className="ai-bt-strip" aria-label="Walk-Forward Backtest auf Chart-Historie">
                   <div className="ai-bt-head">
                     <strong>
-                      <Activity size={12} /> Chart-Backtest ({Math.min(candles.length, 360)} Kerzen)
+                      <Activity size={12} /> Chart-Backtest ({Math.min(barCount, 360)} Kerzen)
                     </strong>
                     <span className="mono">
                       {smartAiBacktest.trades > 0
