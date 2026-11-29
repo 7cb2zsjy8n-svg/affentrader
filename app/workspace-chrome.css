@@ -48,6 +48,11 @@
   overflow-x: auto;
   scrollbar-width: none;
 }
+.workspace-panel-strip[data-overflow="true"] {
+  padding-right: 14px;
+  -webkit-mask-image: linear-gradient(to right, #000 0, #000 calc(100% - 28px), transparent 100%);
+  mask-image: linear-gradient(to right, #000 0, #000 calc(100% - 28px), transparent 100%);
+}
 .workspace-panel-strip::-webkit-scrollbar { display: none; }
 .workspace-panel-strip .panel-tab {
   display: inline-flex;
@@ -56,7 +61,7 @@
   flex: 0 0 auto;
   position: relative;
   height: 100%;
-  padding: 0 12px;
+  padding: 0 10px;
   gap: 6px;
   color: var(--muted);
   font-size: 12px;
@@ -1821,8 +1826,8 @@ body {
   to { opacity: 1; }
 }
 @keyframes af-sheet-in {
-  from { opacity: 0.5; transform: translateY(18px); }
-  to { opacity: 1; transform: translateY(0); }
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
 @media (prefers-reduced-motion: no-preference) {
   .tv-popover {
@@ -1830,7 +1835,7 @@ body {
   }
   .modal.phone-action-sheet,
   .phone-workspace .search-modal {
-    animation: af-sheet-in 160ms cubic-bezier(0.2, 0.8, 0.2, 1);
+    animation: af-sheet-in 140ms ease-out;
   }
 }
 
@@ -5168,20 +5173,30 @@ body {
 .ai-analysis-title {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 7px;
   min-width: 0;
+  overflow: hidden;
+}
+.ai-analysis-title-copy {
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+  line-height: 1.15;
 }
 .ai-analysis-title strong {
   white-space: nowrap;
+  font-size: 12.5px;
 }
 .ai-sparkle-icon {
   color: #ff9e00;
   flex: none;
 }
 .ai-analysis-sym {
-  font-size: 11px;
+  font-size: 10.5px;
   color: var(--muted);
   white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .ai-analysis-head-actions {
   display: inline-flex;
@@ -5640,8 +5655,9 @@ body {
 .indicator-smart-settings {
   display: flex;
   flex-direction: column;
-  min-height: 280px;
-  max-height: min(56dvh, 430px);
+  flex: 1;
+  min-height: 240px;
+  max-height: min(62dvh, 480px);
   overflow: hidden;
 }
 .indicator-smart-settings-head {
@@ -5778,7 +5794,141 @@ body {
     min-width: 36px;
     min-height: 36px;
   }
+  .modal .modal-header > .icon-button,
+  .search-modal .modal-header > .icon-button {
+    width: 40px;
+    height: 40px;
+    min-width: 40px;
+    min-height: 40px;
+    flex: none;
+  }
+  .indicator-smart-settings .icon-button,
+  .search-field > .icon-button {
+    width: 38px;
+    height: 38px;
+    min-width: 38px;
+    min-height: 38px;
+    flex: none;
+  }
 }
+
+.modal-backdrop {
+  overflow: hidden;
+}
+
+/* Light-mode WCAG contrast hardening for Optionsflow, AI Chartanalyse & Pro-Overlay controls */
+[data-theme="light"] .ai-wait-card strong {
+  color: #b45309;
+}
+[data-theme="light"] .options-mini-row.call strong,
+[data-theme="light"] .ai-plan-grid strong.tp,
+[data-theme="light"] .ai-bt-grid strong.pos,
+[data-theme="light"] .ai-bias-pill.bullish,
+[data-theme="light"] .options-regime-badge.positive,
+[data-theme="light"] .options-side-badge.call,
+[data-theme="light"] .mini-tag.call {
+  color: #15803d;
+}
+[data-theme="light"] .options-mini-row.put strong,
+[data-theme="light"] .ai-plan-grid strong.sl,
+[data-theme="light"] .ai-bt-grid strong.neg,
+[data-theme="light"] .ai-bias-pill.bearish,
+[data-theme="light"] .options-regime-badge.negative,
+[data-theme="light"] .options-side-badge.put,
+[data-theme="light"] .mini-tag.put {
+  color: #dc2626;
+}
+[data-theme="light"] .options-mini-row.gamma strong,
+[data-theme="light"] .ai-bias-pill.neutral,
+[data-theme="light"] .options-mini-alert:hover {
+  color: #b45309;
+}
+[data-theme="light"] .options-mini-row.pain strong,
+[data-theme="light"] .mini-tag.pain {
+  color: #7e22ce;
+}
+[data-theme="light"] .options-mini-row.em strong,
+[data-theme="light"] .indicator-smart-card.patterns .indicator-smart-icon,
+[data-theme="light"] .indicator-smart-item.patterns .indicator-smart-gear:hover,
+[data-theme="light"] .indicator-smart-item.patterns .indicator-smart-gear.open {
+  color: #0284c7;
+}
+
+/* Progressive desktop topbar compression: zero clipped buttons at 1440px, 1280px, 1024px & 920px */
+@media (min-width: 769px) and (max-width: 1620px) {
+  .workspace-toolbar.tv-toolbar:not(.phone-workspace-header):not(.tablet-workspace-header) {
+    gap: 1px;
+    padding: 0 4px;
+  }
+  .workspace-toolbar.tv-toolbar:not(.phone-workspace-header):not(.tablet-workspace-header) .toolbar-button {
+    font-size: 12.5px;
+    padding: 0 6px;
+    gap: 5px;
+  }
+  .workspace-toolbar.tv-toolbar:not(.phone-workspace-header):not(.tablet-workspace-header) .toolbar-divider {
+    margin: 0 2px;
+  }
+  .workspace-toolbar.tv-toolbar:not(.phone-workspace-header):not(.tablet-workspace-header) .icon-button {
+    width: 30px;
+  }
+  .workspace-toolbar.tv-toolbar:not(.phone-workspace-header):not(.tablet-workspace-header) .symbol-selector {
+    min-width: 94px;
+    padding: 0 9px;
+    margin: 0 2px;
+  }
+  .workspace-toolbar.tv-toolbar:not(.phone-workspace-header):not(.tablet-workspace-header) > [aria-label="Alert"] > span,
+  .workspace-toolbar.tv-toolbar:not(.phone-workspace-header):not(.tablet-workspace-header) > .replay-toggle > span,
+  .workspace-toolbar.tv-toolbar:not(.phone-workspace-header):not(.tablet-workspace-header) .saved-layout-control > .toolbar-button > span {
+    display: none;
+  }
+}
+
+@media (min-width: 769px) and (max-width: 1380px) {
+  .workspace-toolbar.tv-toolbar:not(.phone-workspace-header):not(.tablet-workspace-header) .affen-terminal-launch > span,
+  .workspace-toolbar.tv-toolbar:not(.phone-workspace-header):not(.tablet-workspace-header) > [aria-label="Quick search"] {
+    display: none;
+  }
+  .workspace-toolbar.tv-toolbar:not(.phone-workspace-header):not(.tablet-workspace-header) .affen-terminal-launch {
+    width: 30px;
+    padding: 0;
+    justify-content: center;
+  }
+  .workspace-toolbar.tv-toolbar:not(.phone-workspace-header):not(.tablet-workspace-header) .icon-button {
+    width: 28px;
+  }
+  .workspace-toolbar.tv-toolbar:not(.phone-workspace-header):not(.tablet-workspace-header) > .toolbar-popover-host:first-child > .icon-button {
+    width: 34px;
+  }
+}
+
+@media (min-width: 769px) and (max-width: 1220px) {
+  .workspace-toolbar.tv-toolbar:not(.phone-workspace-header):not(.tablet-workspace-header) .indicators-toolbar-button > span,
+  .workspace-toolbar.tv-toolbar:not(.phone-workspace-header):not(.tablet-workspace-header) .patterns-toolbar-button > span,
+  .workspace-toolbar.tv-toolbar:not(.phone-workspace-header):not(.tablet-workspace-header) > [aria-label="Undo drawing"],
+  .workspace-toolbar.tv-toolbar:not(.phone-workspace-header):not(.tablet-workspace-header) > [aria-label="Redo drawing"],
+  .workspace-toolbar.tv-toolbar:not(.phone-workspace-header):not(.tablet-workspace-header) > [aria-label="Full screen"],
+  .workspace-toolbar.tv-toolbar:not(.phone-workspace-header):not(.tablet-workspace-header) > [aria-label="Take a snapshot"] {
+    display: none;
+  }
+  .workspace-toolbar.tv-toolbar:not(.phone-workspace-header):not(.tablet-workspace-header) .symbol-selector {
+    min-width: 82px;
+    max-width: 120px;
+    padding: 0 7px;
+  }
+  .workspace-toolbar.tv-toolbar:not(.phone-workspace-header):not(.tablet-workspace-header) .symbol-selector strong {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
+@media (min-width: 769px) and (max-width: 960px) {
+  .workspace-toolbar.tv-toolbar:not(.phone-workspace-header):not(.tablet-workspace-header) .options-walls-toolbar-button > span {
+    display: none;
+  }
+}
+
+
 
 
 

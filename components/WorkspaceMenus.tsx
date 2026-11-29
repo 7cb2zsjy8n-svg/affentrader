@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import {
   Menu,
   LayoutGrid,
@@ -58,6 +58,47 @@ export function useDismiss(open: boolean, close: () => void) {
       document.removeEventListener("keydown", key);
     };
   }, [open, close]);
+  useLayoutEffect(() => {
+    if (!open || typeof window === "undefined") return;
+    const host = ref.current;
+    if (!host) return;
+    const clampAll = () => {
+      const margin = 8;
+      const vw = window.innerWidth;
+      const popovers = host.querySelectorAll<HTMLElement>(".tv-popover");
+      for (const pop of popovers) {
+        if (window.getComputedStyle(pop).position !== "absolute") continue;
+        pop.style.left = "";
+        pop.style.right = "";
+        pop.style.transform = "";
+        const rect = pop.getBoundingClientRect();
+        if (rect.width === 0 || rect.height === 0) continue;
+        let dx = 0;
+        if (rect.right > vw - margin) {
+          dx = vw - margin - rect.right;
+        }
+        if (rect.left + dx < margin) {
+          dx = margin - rect.left;
+        }
+        if (Math.abs(dx) > 0.5) {
+          const currentLeft = Number.parseFloat(window.getComputedStyle(pop).left);
+          if (Number.isFinite(currentLeft)) {
+            pop.style.left = `${Math.round(currentLeft + dx)}px`;
+            pop.style.right = "auto";
+          } else {
+            pop.style.transform = `translateX(${Math.round(dx)}px)`;
+          }
+        }
+      }
+    };
+    clampAll();
+    const raf = window.requestAnimationFrame(clampAll);
+    window.addEventListener("resize", clampAll);
+    return () => {
+      window.cancelAnimationFrame(raf);
+      window.removeEventListener("resize", clampAll);
+    };
+  }, [open]);
   return ref;
 }
 function MainMenuContent({

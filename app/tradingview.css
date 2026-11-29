@@ -594,6 +594,11 @@ body {
   gap: 6px;
   line-height: 22px;
   max-height: 22px;
+  min-width: 0;
+  max-width: 100%;
+  flex-wrap: nowrap;
+  white-space: nowrap;
+  overflow: hidden;
 }
 .ohlc-strip small {
   color: inherit;

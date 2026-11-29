@@ -267,7 +267,7 @@ function IndicatorPickerModal() {
         <Search size={18} />
         <input
           aria-label="Search indicators"
-          placeholder="Search indicators, strategies and order flow"
+          placeholder="Search indicators, strategies & flow"
           value={query}
           onChange={(e) => {
             setQuery(e.target.value);
@@ -280,8 +280,8 @@ function IndicatorPickerModal() {
       {!query.trim() ? (
         <section className="indicator-smart-tools" aria-label="Smart-Analyse & Overlays">
           <div className="indicator-smart-tools-head">
-            <span>Pro-Overlays · Schnellzugriff</span>
-            <span>Tippen zum Umschalten · ⚙ Einstellungen</span>
+            <span>Pro-Overlays</span>
+            <span>Tippen: An/Aus · ⚙ Config</span>
           </div>
           <div className="indicator-smart-grid">
             <div className={`indicator-smart-item${optionsWallsOn ? " active" : ""}${smartTab === "options" ? " configuring" : ""}`}>

@@ -137,6 +137,7 @@ export function WorkspaceToolbar({
       <button
         className="toolbar-button indicators-toolbar-button"
         aria-label="Indicators"
+        title="Indicators & Pro-Overlays"
         onClick={() => useChartStore.getState().set({ indicatorsOpen: true })}
       >
         <ChartNoAxesCombined size={20} />
@@ -147,6 +148,7 @@ export function WorkspaceToolbar({
       <button
         className="toolbar-button"
         aria-label="Alert"
+        title="Create price alert (Alt+A)"
         onClick={() => {
           const s = useChartStore.getState();
           s.set({
@@ -160,6 +162,7 @@ export function WorkspaceToolbar({
       <button
         className={`toolbar-button replay-toggle ${replay ? "active" : ""}`}
         aria-label="Replay"
+        title="Bar Replay"
         aria-pressed={replay}
         onClick={() =>
           useWorkspaceStore.getState().commandReplay(replay ? "stop" : "start")

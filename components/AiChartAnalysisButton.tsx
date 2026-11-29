@@ -197,10 +197,12 @@ export function AiChartAnalysisButton() {
           <div className="ai-analysis-head">
             <div className="ai-analysis-title">
               <Sparkles size={15} className="ai-sparkle-icon" />
-              <strong>AI Analyse v2</strong>
-              <span className="ai-analysis-sym mono">
-                {symbolLabel(symbol)} · {timeframe}
-              </span>
+              <div className="ai-analysis-title-copy">
+                <strong>AI Analyse v2</strong>
+                <span className="ai-analysis-sym mono">
+                  {symbolLabel(symbol)} · {timeframe}
+                </span>
+              </div>
             </div>
             <div className="ai-analysis-head-actions">
               {report && (

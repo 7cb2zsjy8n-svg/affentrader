@@ -103,7 +103,7 @@ export function WorkspacePanelTabs({ children }: { children: ReactNode }) {
   };
   return (
     <div className="bottom-panel-tabs">
-      <div className="workspace-panel-strip" ref={strip} role="toolbar" aria-label="Workspace panels" onKeyDown={event => {
+      <div className="workspace-panel-strip" data-overflow={overflow ? "true" : undefined} ref={strip} role="toolbar" aria-label="Workspace panels" onKeyDown={event => {
         const buttons = [...event.currentTarget.querySelectorAll<HTMLButtonElement>("button")];
         const index = buttons.indexOf(event.target as HTMLButtonElement);
         if (index < 0 || !["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
