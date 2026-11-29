@@ -2,7 +2,10 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { IndicatorChips, IndicatorPicker } from "@/components/Indicators";
+import { stageAiTradeTicket } from "@/lib/analysis/stageAiTradeTicket";
+import { analyzeChart } from "@/lib/analysis/aiChartAnalysis";
 import { useChartStore } from "@/stores/useChartStore";
+import { usePaperStore } from "@/stores/usePaperStore";
 
 describe("IndicatorChips & IndicatorPicker Pro-Overlays (Optionsflow, AI Chartanalyse, Pattern Recognition)", () => {
   beforeEach(() => {
@@ -134,6 +137,46 @@ describe("IndicatorChips & IndicatorPicker Pro-Overlays (Optionsflow, AI Chartan
     fireEvent.click(screen.getByText(/Optionsflow · SPY/));
     expect(useChartStore.getState().indicatorsOpen).toBe(true);
     expect(useChartStore.getState().indicatorsSmartTab).toBe("options");
+  });
+
+  it("stages a 1%-risk pre-filled Paper Trading ticket directly from an AI Chartanalyse v2 breakout plan", () => {
+    const bars = [];
+    let p = 100;
+    for (let i = 0; i < 160; i++) {
+      const isCons = i >= 136 && i < 159;
+      const isBrk = i === 159;
+      const open = p;
+      const delta = isBrk
+        ? 9.5
+        : isCons
+          ? Math.sin(i * 1.4) * 0.9
+          : 0.65 + Math.sin(i / 4.2) * 3.4 * 0.35 + (i === 115 ? -1.2 : i === 116 ? 6.0 : 0);
+      const close = Math.max(15, open + delta);
+      bars.push({
+        time: 1_730_000_000 + i * 86_400,
+        open,
+        high: Math.max(open, close) + 1.0,
+        low: Math.max(1, Math.min(open, close) - 1.0),
+        close,
+        volume: isBrk ? 4800 : 1200 + (i % 10) * 180,
+      });
+      p = close;
+    }
+    const report = analyzeChart({ symbol: "YF:SPY", timeframe: "1D", bars });
+    expect(report.tradePlan).not.toBeNull();
+
+    useChartStore.setState({ bottomOpen: false, bottomTab: "terminal" });
+    const staged = stageAiTradeTicket(report, 0.01);
+    expect(staged).toBe(true);
+
+    const ticket = usePaperStore.getState().ticket;
+    expect(ticket.side).toBe("buy");
+    expect(ticket.type).toBe("market");
+    expect(ticket.stopLoss).toBeLessThan(report.tradePlan!.entryMid);
+    expect(ticket.takeProfit).toBeGreaterThan(report.tradePlan!.entryMid);
+    expect(ticket.quantity).toBeGreaterThan(0);
+    expect(useChartStore.getState().bottomOpen).toBe(true);
+    expect(useChartStore.getState().bottomTab).toBe("trading");
   });
 });
 

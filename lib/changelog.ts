@@ -23,6 +23,29 @@ export const CHANGELOG_CATEGORY_LABELS: Record<ChangelogCategory, string> = {
 
 export const CHANGELOG_RELEASES: readonly ChangelogRelease[] = [
   {
+    id: "2026-11-29-pro-overlays-ticket-staging",
+    date: "2026-11-29",
+    version: "v2.0",
+    headline: "Pro-Overlays in Toolbar & Indikatoren-Menü, 1-Klick-Wall-Alarme & AI-Ticket mit 1%-Risiko",
+    items: [
+      {
+        category: "feature",
+        title: "1-Klick AI-Setup → vorbefülltes Paper-Trade-Ticket (1%-Risiko)",
+        detail: "Ein Klick auf „Ticket vorbefüllen (1%)“ in der AI Chartanalyse v2 (Desktop & Handy) füllt Richtung, Order-Typ, Entry, 2×-ATR-Stop-Loss, TP1 und automatisch die 1%-Positionsgröße im Paper-Trading-Ticket vor.",
+      },
+      {
+        category: "feature",
+        title: "1-Klick-Alarme & Spot-Distanz (%) direkt im Optionsflow-Popover",
+        detail: "Call Wall, Put Wall, Gamma Flip und Max Pain zeigen im Chart-Popover jetzt den prozentualen Abstand zum Kurs und lassen sich per 1 Klick als Preis-Alarm anlegen.",
+      },
+      {
+        category: "improvement",
+        title: "Desktop-Toolbar, Handy-Pro-Overlays mit Einstellungen & 1-Klick-Aus in der Legende",
+        detail: "Optionsflow, AI Analyse & Patterns sitzen nebeneinander in der Desktop-Leiste, auf dem Handy hervorgehoben mit allen Einstellungen inkl. Live-Backtest im Indikatoren-Menü — und lassen sich oben links im Chart mit 1 Klick auf × sofort deaktivieren.",
+      },
+    ],
+  },
+  {
     id: "2026-11-28-ai-chart-analysis-v2-backtest",
     date: "2026-11-28",
     version: "v1.9",

@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { Layers, ExternalLink, EyeOff, RefreshCw } from "lucide-react";
+import { BellPlus, Layers, ExternalLink, EyeOff, RefreshCw } from "lucide-react";
 import { useDismiss } from "./WorkspaceMenus";
 import { useChartStore } from "@/stores/useChartStore";
 import { useLinkStore } from "@/stores/useLinkStore";
@@ -28,6 +28,12 @@ function fmtStrike(price: number): string {
   return price >= 1000 ? `$${Math.round(price).toLocaleString("en-US")}` : `$${price.toFixed(price % 1 === 0 ? 0 : 2)}`;
 }
 
+function fmtDistPct(level: number, spot: number | undefined): string {
+  if (!spot || !(spot > 0)) return "";
+  const pct = ((level - spot) / spot) * 100;
+  return `${pct >= 0 ? "+" : ""}${pct.toFixed(1)}%`;
+}
+
 export function OptionsWallsButton() {
   const on = useChartStore((s) => s.optionsWallsOn);
   const config = useChartStore((s) => s.optionsWallsConfig);
@@ -44,9 +50,22 @@ export function OptionsWallsButton() {
   const scale = data
     ? computeOptionsPriceScale(data.spot, chartPrice, Boolean(target?.scaleToChartPrice))
     : 1;
+  const spotRef = chartPrice && chartPrice > 0 ? chartPrice : data ? data.spot * scale : undefined;
 
   const patchConfig = (patch: Partial<OptionsWallsOverlayConfig>) =>
     useChartStore.getState().set({ optionsWallsConfig: { ...config, ...patch } });
+
+  const createWallAlert = (label: string, level: number) => {
+    useChartStore.getState().set({
+      alertDraft: {
+        symbol,
+        name: `${data?.display ?? target?.display ?? symbol} ${label} (${fmtStrike(level)})`,
+        price: level,
+        source: "manual",
+      },
+    });
+    setOpen(false);
+  };
 
   const openDashboard = () => {
     setOpen(false);
@@ -176,23 +195,99 @@ export function OptionsWallsButton() {
               <div className="options-mini-grid">
                 <div className="options-mini-row call">
                   <span>Call Wall</span>
-                  <strong className="mono">
-                    {data.callWall ? `${fmtStrike(data.callWall.strike * scale)} (${formatCompactCount(data.callWall.openInterest)})` : "—"}
-                  </strong>
+                  <span className="options-mini-val">
+                    <strong className="mono">
+                      {data.callWall
+                        ? `${fmtStrike(data.callWall.strike * scale)} (${formatCompactCount(data.callWall.openInterest)})`
+                        : "—"}
+                    </strong>
+                    {data.callWall ? (
+                      <>
+                        <small className="mono options-mini-dist">
+                          {fmtDistPct(data.callWall.strike * scale, spotRef)}
+                        </small>
+                        <button
+                          type="button"
+                          className="icon-button options-mini-alert"
+                          aria-label="Alarm auf Call Wall erstellen"
+                          title="Preis-Alarm auf Call Wall"
+                          onClick={() => createWallAlert("Call Wall", data.callWall!.strike * scale)}
+                        >
+                          <BellPlus size={12} />
+                        </button>
+                      </>
+                    ) : null}
+                  </span>
                 </div>
                 <div className="options-mini-row put">
                   <span>Put Wall</span>
-                  <strong className="mono">
-                    {data.putWall ? `${fmtStrike(data.putWall.strike * scale)} (${formatCompactCount(data.putWall.openInterest)})` : "—"}
-                  </strong>
+                  <span className="options-mini-val">
+                    <strong className="mono">
+                      {data.putWall
+                        ? `${fmtStrike(data.putWall.strike * scale)} (${formatCompactCount(data.putWall.openInterest)})`
+                        : "—"}
+                    </strong>
+                    {data.putWall ? (
+                      <>
+                        <small className="mono options-mini-dist">
+                          {fmtDistPct(data.putWall.strike * scale, spotRef)}
+                        </small>
+                        <button
+                          type="button"
+                          className="icon-button options-mini-alert"
+                          aria-label="Alarm auf Put Wall erstellen"
+                          title="Preis-Alarm auf Put Wall"
+                          onClick={() => createWallAlert("Put Wall", data.putWall!.strike * scale)}
+                        >
+                          <BellPlus size={12} />
+                        </button>
+                      </>
+                    ) : null}
+                  </span>
                 </div>
                 <div className="options-mini-row gamma">
                   <span>Gamma Flip</span>
-                  <strong className="mono">{data.gammaFlip !== null ? fmtStrike(data.gammaFlip * scale) : "—"}</strong>
+                  <span className="options-mini-val">
+                    <strong className="mono">{data.gammaFlip !== null ? fmtStrike(data.gammaFlip * scale) : "—"}</strong>
+                    {data.gammaFlip !== null ? (
+                      <>
+                        <small className="mono options-mini-dist">
+                          {fmtDistPct(data.gammaFlip * scale, spotRef)}
+                        </small>
+                        <button
+                          type="button"
+                          className="icon-button options-mini-alert"
+                          aria-label="Alarm auf Gamma Flip erstellen"
+                          title="Preis-Alarm auf Gamma Flip"
+                          onClick={() => createWallAlert("Gamma Flip", data.gammaFlip! * scale)}
+                        >
+                          <BellPlus size={12} />
+                        </button>
+                      </>
+                    ) : null}
+                  </span>
                 </div>
                 <div className="options-mini-row pain">
                   <span>Max Pain</span>
-                  <strong className="mono">{data.maxPain !== null ? fmtStrike(data.maxPain * scale) : "—"}</strong>
+                  <span className="options-mini-val">
+                    <strong className="mono">{data.maxPain !== null ? fmtStrike(data.maxPain * scale) : "—"}</strong>
+                    {data.maxPain !== null ? (
+                      <>
+                        <small className="mono options-mini-dist">
+                          {fmtDistPct(data.maxPain * scale, spotRef)}
+                        </small>
+                        <button
+                          type="button"
+                          className="icon-button options-mini-alert"
+                          aria-label="Alarm auf Max Pain erstellen"
+                          title="Preis-Alarm auf Max Pain"
+                          onClick={() => createWallAlert("Max Pain", data.maxPain! * scale)}
+                        >
+                          <BellPlus size={12} />
+                        </button>
+                      </>
+                    ) : null}
+                  </span>
                 </div>
                 <div className="options-mini-row em">
                   <span>Expected Move</span>

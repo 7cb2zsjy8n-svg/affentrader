@@ -9,6 +9,7 @@ import {
   type AiAnalysisLayerConfig,
 } from "@/lib/analysis/aiChartAnalysis";
 import { backtestAiChartAnalysis } from "@/lib/analysis/aiBacktest";
+import { stageAiTradeTicket } from "@/lib/analysis/stageAiTradeTicket";
 import { setOverlay } from "@/lib/chart/overlays";
 import { PRIMARY_CELL } from "@/hooks/useOverlays";
 import { symbolLabel } from "@/lib/symbolId";
@@ -116,7 +117,8 @@ export function AiChartAnalysisButton() {
   };
 
   const openPaperTrade = () => {
-    useChartStore.getState().set({ bottomOpen: true, bottomTab: "trading" });
+    if (report) stageAiTradeTicket(report);
+    else useChartStore.getState().set({ bottomOpen: true, bottomTab: "trading" });
     setOpen(false);
   };
 
@@ -273,7 +275,7 @@ export function AiChartAnalysisButton() {
                       <span>Alarm auf Entry</span>
                     </button>
                     <button type="button" className="button primary" onClick={openPaperTrade}>
-                      <span>Paper-Trade öffnen</span>
+                      <span>Ticket vorbefüllen (1%)</span>
                     </button>
                   </div>
                 </div>

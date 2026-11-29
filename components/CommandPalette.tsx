@@ -21,6 +21,7 @@ import {
   PenTool,
   PieChart,
   Rows3,
+  ScanSearch,
   Search,
   SlidersHorizontal,
   Sparkles,
@@ -32,6 +33,8 @@ import {
 import { useChartStore } from "@/stores/useChartStore";
 import { useWorkspaceStore } from "@/stores/useWorkspaceStore";
 import { useLinkStore } from "@/stores/useLinkStore";
+import { PRIMARY_CELL } from "@/hooks/useOverlays";
+import { setOverlay } from "@/lib/chart/overlays";
 import { currentPriceAlertDraft } from "@/lib/alerts/priceDraft";
 import { openAffenTerminalWindow } from "@/lib/windowScope";
 import { SYMBOLS, describeSymbol } from "@/lib/symbols";
@@ -77,6 +80,9 @@ export function CommandPalette() {
   const open = useChartStore((s) => s.commandPaletteOpen);
   const symbol = useChartStore((s) => s.symbol);
   const timeframe = useChartStore((s) => s.timeframe);
+  const aiAnalysisOn = useChartStore((s) => s.aiAnalysisOn);
+  const optionsWallsOn = useChartStore((s) => s.optionsWallsOn);
+  const patternsOn = useChartStore((s) => s.patternsOn);
   const theme = useWorkspaceStore((s) => s.theme);
   const replay = useWorkspaceStore((s) => s.replay.active);
   const [query, setQuery] = useState("");
@@ -189,29 +195,46 @@ export function CommandPalette() {
       {
         id: "tool-ai-analysis",
         group: "Chart & Tools",
-        label: useChartStore.getState().aiAnalysisOn
+        label: aiAnalysisOn
           ? "AI Chartanalyse ausblenden (Zeichnungen entfernen)"
           : "AI Chartanalyse starten (Struktur, OB/FVG, Trendlinien & Setup)",
         hint: "Zeichnet direkt im Chart",
         keywords: "ai ki chartanalyse analyse bos choch order block fvg trendlinie support resistance fib setup",
         icon: Sparkles,
         run: () => {
-          const cur = useChartStore.getState().aiAnalysisOn;
-          useChartStore.getState().set({ aiAnalysisOn: !cur });
+          const next = !useChartStore.getState().aiAnalysisOn;
+          useChartStore.getState().set({ aiAnalysisOn: next, ...(!next ? { aiAnalysisReport: null } : {}) });
+          if (!next) setOverlay(PRIMARY_CELL, "ai-analysis", []);
         },
       },
       {
         id: "tool-options-walls",
         group: "Chart & Tools",
-        label: useChartStore.getState().optionsWallsOn
-          ? "Put/Call Walls & GEX im Chart ausblenden"
-          : "Put/Call Walls, Gamma Flip & Max Pain im Chart anzeigen",
+        label: optionsWallsOn
+          ? "Optionsflow / Put & Call Walls im Chart ausblenden"
+          : "Optionsflow: Put/Call Walls, Gamma Flip & Max Pain anzeigen",
         hint: "Kein API-Key nötig",
-        keywords: "options put call wall walls gex gamma flip max pain expected move overlay",
+        keywords: "options optionsflow put call wall walls gex gamma flip max pain expected move overlay",
         icon: Layers,
         run: () => {
-          const cur = useChartStore.getState().optionsWallsOn;
-          useChartStore.getState().set({ optionsWallsOn: !cur });
+          const next = !useChartStore.getState().optionsWallsOn;
+          useChartStore.getState().set({ optionsWallsOn: next });
+          if (!next) setOverlay(PRIMARY_CELL, "options", []);
+        },
+      },
+      {
+        id: "tool-patterns",
+        group: "Chart & Tools",
+        label: patternsOn
+          ? "Pattern Recognition im Chart ausblenden"
+          : "Pattern Recognition einschalten (Candle- & Chart-Muster)",
+        hint: "Erkennt Muster automatisch",
+        keywords: "pattern recognition muster candlestick chart engulfing hammer double top triangle flag",
+        icon: ScanSearch,
+        run: () => {
+          const next = !useChartStore.getState().patternsOn;
+          useChartStore.getState().set({ patternsOn: next });
+          if (!next) setOverlay(PRIMARY_CELL, "patterns", []);
         },
       },
       {
@@ -361,7 +384,7 @@ export function CommandPalette() {
       `${a.label} ${a.hint ?? ""} ${a.group} ${a.keywords}`.toLowerCase().includes(qLower),
     );
     return [...items, ...filteredStatic, ...fallbackItems].slice(0, 24);
-  }, [query, symbol, timeframe, theme, replay]);
+  }, [query, symbol, timeframe, aiAnalysisOn, optionsWallsOn, patternsOn, theme, replay]);
 
   if (!open) return null;
 

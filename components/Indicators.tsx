@@ -19,8 +19,10 @@ import {
   Sparkles,
   ScanSearch,
   ArrowLeft,
+  BellPlus,
   ExternalLink,
   RefreshCw,
+  TrendingUp,
 } from "lucide-react";
 import { useChartStore } from "@/stores/useChartStore";
 import { useLinkStore } from "@/stores/useLinkStore";
@@ -37,6 +39,8 @@ import {
   buildAiAnalysisOverlays,
   type AiAnalysisLayerConfig,
 } from "@/lib/analysis/aiChartAnalysis";
+import { backtestAiChartAnalysis } from "@/lib/analysis/aiBacktest";
+import { stageAiTradeTicket } from "@/lib/analysis/stageAiTradeTicket";
 import { allPatternIds, DEFAULT_PATTERN_OPTIONS, type PatternOptions } from "@/lib/patterns";
 import { openAffenTerminalWindow } from "@/lib/windowScope";
 import { useIndicatorLegendRows } from "@/hooks/useChartReadout";
@@ -104,10 +108,20 @@ const AI_LAYER_LABELS: Array<{ key: keyof AiAnalysisLayerConfig; label: string }
   { key: "tradePlan", label: "Setup (SL/TP)" },
 ];
 
+function fmtAiPrice(p: number): string {
+  const abs = Math.abs(p);
+  if (abs >= 1000) return `$${p.toLocaleString("en-US", { maximumFractionDigits: 1 })}`;
+  if (abs >= 10) return `$${p.toFixed(2)}`;
+  if (abs >= 1) return `$${p.toFixed(3)}`;
+  return `$${p.toFixed(5)}`;
+}
+
 export function IndicatorPicker() {
   const open = useChartStore((s) => s.indicatorsOpen),
     smartTab = useChartStore((s) => s.indicatorsSmartTab),
     symbol = useChartStore((s) => s.symbol),
+    timeframe = useChartStore((s) => s.timeframe),
+    candles = useChartStore((s) => s.candles),
     extras = useChartStore((s) => s.nativeCatalog),
     active = useChartStore((s) => s.indicators),
     optionsWallsOn = useChartStore((s) => s.optionsWallsOn),
@@ -121,6 +135,21 @@ export function IndicatorPicker() {
   const [query, setQuery] = useState(""),
     [category, setCategory] = useState("All studies");
   const patternList = useMemo(() => allPatternIds(), []);
+  const smartAiBacktest = useMemo(() => {
+    if (!open || smartTab !== "ai" || candles.length < 75) return null;
+    const windowBars = candles.length > 360 ? candles.slice(-360) : candles;
+    return backtestAiChartAnalysis({
+      symbol,
+      timeframe,
+      bars: windowBars,
+      warmupBars: 60,
+      stepBars: 1,
+      minConfidence: 64,
+      maxEntryWaitBars: 4,
+      maxHoldBars: 36,
+      roundTripCostBps: 10,
+    });
+  }, [open, smartTab, candles, symbol, timeframe]);
   const close = useCallback(
     () => useChartStore.getState().set({ indicatorsOpen: false, indicatorsSmartTab: null }),
     [],
@@ -479,6 +508,109 @@ export function IndicatorPicker() {
                     </span>
                   </div>
                   <p className="ai-analysis-headline">{aiAnalysisReport.headline}</p>
+                </div>
+              ) : null}
+              {aiAnalysisReport?.tradePlan ? (
+                <div className={`ai-plan-card ${aiAnalysisReport.tradePlan.direction}`}>
+                  <header>
+                    <strong>
+                      <TrendingUp size={13} />{" "}
+                      {aiAnalysisReport.setupQuality} {aiAnalysisReport.tradePlan.direction === "long" ? "Long" : "Short"}
+                    </strong>
+                    <span className="mono">
+                      R:R {aiAnalysisReport.tradePlan.riskReward1.toFixed(1)} / {aiAnalysisReport.tradePlan.riskReward2.toFixed(1)}
+                    </span>
+                  </header>
+                  <div className="ai-plan-grid mono">
+                    <div>
+                      <span>Entry</span>
+                      <strong>
+                        {fmtAiPrice(aiAnalysisReport.tradePlan.entryLow)}–{fmtAiPrice(aiAnalysisReport.tradePlan.entryHigh)}
+                      </strong>
+                    </div>
+                    <div>
+                      <span>Stop (2× ATR)</span>
+                      <strong className="sl">{fmtAiPrice(aiAnalysisReport.tradePlan.stopLoss)}</strong>
+                    </div>
+                    <div>
+                      <span>TP 1 (50%)</span>
+                      <strong className="tp">{fmtAiPrice(aiAnalysisReport.tradePlan.target1)}</strong>
+                    </div>
+                    <div>
+                      <span>Runner / TP 2</span>
+                      <strong className="tp">{fmtAiPrice(aiAnalysisReport.tradePlan.target2)}</strong>
+                    </div>
+                  </div>
+                  <div className="ai-plan-actions">
+                    <button
+                      type="button"
+                      className="button"
+                      onClick={() => {
+                        const plan = aiAnalysisReport.tradePlan!;
+                        useChartStore.getState().set({
+                          alertDraft: {
+                            symbol,
+                            name: `AI ${aiAnalysisReport.setupQuality} ${plan.direction === "long" ? "Long" : "Short"} (${fmtAiPrice(plan.entryMid)})`,
+                            price: plan.entryMid,
+                            source: "manual",
+                          },
+                        });
+                        close();
+                      }}
+                    >
+                      <BellPlus size={13} />
+                      <span>Alarm auf Entry</span>
+                    </button>
+                    <button
+                      type="button"
+                      className="button primary"
+                      onClick={() => {
+                        stageAiTradeTicket(aiAnalysisReport);
+                        close();
+                      }}
+                    >
+                      <span>Ticket vorbefüllen (1%)</span>
+                    </button>
+                  </div>
+                </div>
+              ) : null}
+              {smartAiBacktest ? (
+                <div className="ai-bt-strip" aria-label="Walk-Forward Backtest auf Chart-Historie">
+                  <div className="ai-bt-head">
+                    <strong>
+                      <Activity size={12} /> Chart-Backtest ({Math.min(candles.length, 360)} Kerzen)
+                    </strong>
+                    <span className="mono">
+                      {smartAiBacktest.trades > 0
+                        ? `${smartAiBacktest.trades} Trades · Zero-Look-Ahead`
+                        : "Kein Signal im Fenster"}
+                    </span>
+                  </div>
+                  {smartAiBacktest.trades > 0 ? (
+                    <div className="ai-bt-grid mono">
+                      <div>
+                        <span>Winrate</span>
+                        <strong>{smartAiBacktest.winRatePct.toFixed(0)}%</strong>
+                      </div>
+                      <div>
+                        <span>Profit Factor</span>
+                        <strong className={smartAiBacktest.profitFactor >= 1.1 ? "pos" : smartAiBacktest.profitFactor < 0.9 ? "neg" : ""}>
+                          {smartAiBacktest.profitFactor >= 99 ? "∞" : smartAiBacktest.profitFactor.toFixed(2)}
+                        </strong>
+                      </div>
+                      <div>
+                        <span>Gesamt-R</span>
+                        <strong className={smartAiBacktest.totalR >= 0 ? "pos" : "neg"}>
+                          {smartAiBacktest.totalR >= 0 ? "+" : ""}
+                          {smartAiBacktest.totalR.toFixed(1)}R
+                        </strong>
+                      </div>
+                      <div>
+                        <span>Max DD</span>
+                        <strong>{smartAiBacktest.maxDrawdownR.toFixed(1)}R</strong>
+                      </div>
+                    </div>
+                  ) : null}
                 </div>
               ) : null}
               <div className="indicator-smart-settings-actions">
