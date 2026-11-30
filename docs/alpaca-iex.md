@@ -46,3 +46,22 @@ In **Symbol search → Stocks or ETFs → Data source**, select **Alpaca · dela
 
 The SIP option loads history for analysis and Replay. The active chart checks the recent history window once per minute. The chart applies new bars and updates to its latest bar. These updates go to the chart only. IEX streaming remains available for explicitly selected `IEX:` symbols.
 
+
+# Server keys
+
+A deployment can provide Alpaca credentials once, through `ALPACA_API_KEY_ID` and `ALPACA_API_SECRET_KEY` (the SDK names `APCA_API_KEY_ID` / `APCA_API_SECRET_KEY` also work) in `.env.local` or the host's environment settings. Incomplete or malformed values count as not configured.
+
+| Surface | Behavior |
+| --- | --- |
+| Discovery | `GET /api/alpaca` answers only `{ "server": true \| false }` with `no-store, private`. Each page asks once; with server keys, a tab that is not yet connected connects automatically. An explicit **Disconnect** keeps that tab offline until reload; **Use server keys** reconnects it. |
+| Credential choice | Keys typed into **Market data connections** still win for that tab and use the direct IEX stream. A request without credentials uses the server keys. A request with malformed credentials is rejected; it never falls back to the server keys. |
+| History | `IEX:` and `SIP:` history and SIP refreshes post the same fixed bars request without credentials. The server adds its keys as headers only. |
+| Live updates | The browser polls `POST /api/alpaca` with `{ "action": "snapshots", "tickers": [...] }` every 5 seconds (15 seconds in a hidden tab), up to 100 tickers per request. The server calls the fixed `v2/stocks/snapshots?feed=iex` endpoint and returns only validated latest trade, minute bar, daily bar and previous daily close. Quotes, trade conditions and raw upstream bodies are dropped. Polling needs no long-lived socket, so it also works on serverless hosts. |
+| Bars and alerts | A new minute-bar timestamp is delivered like the stream's completed bar. A changed bar with an already delivered timestamp is delivered as a correction, so studies update without replaying a close signal. Older minute bars from lagging responses are ignored. |
+| Watchlist values | Change compares the last IEX trade with the previous IEX daily close. The range is the current IEX daily bar (`Session`). Both are IEX-only, not consolidated market statistics; volume stays unavailable. |
+| Failures | Transient errors switch to `reconnecting`, invalidate candle continuity once and retry with backoff from 5 to 60 seconds. A silence longer than one minute (for example, throttled background timers) also reloads history, because a snapshot no longer reports skipped minute bars. 400/401/403 answers stop the connection with a public message. |
+| Options flow | Without session keys, `/api/options-flow` uses the server keys too (OPRA access still required). |
+
+Every visitor who can reach the app uses the server keys within Alpaca's rate limits. Protect public deployments with the site password; the API rate limiter in `proxy.ts` still applies. Server-side alert rules still reject `IEX:` symbols.
+
+Verification: `tests/alpaca-server-keys.test.ts` (15 tests) covers environment parsing, credential precedence and no fallback for malformed keys, header-only forwarding, snapshot validation and redaction, request limits, route discovery and same-origin checks, options-flow fallback, auto-connect and explicit disconnect, poller deduplication, corrections, lagging responses, backoff, credential stops, gap detection, hidden-tab cadence, the 100-ticker cap, and a `MarketService` run without credentials in request bodies. No real Alpaca account was used.

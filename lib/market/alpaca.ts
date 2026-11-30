@@ -2,7 +2,19 @@ import type { OHLCV } from "@/types/trading";
 import { IEX_TICKER, iexSymbol } from "@/lib/symbolId";
 export const SIP_HISTORY_DELAY_MS = 16 * 60000;
 export interface AlpacaCredentials { key: string; secret: string }
-export interface IexTrade { symbol: string; price: number; quantity: number; time: number; id: string }
+/** Most tickers one polling request may ask the server for. */
+export const IEX_SNAPSHOT_LIMIT = 100;
+/**
+ * IEX daily reference attached by the polling connection: previous IEX daily close plus the current IEX daily range.
+ * These are IEX-only values, not consolidated session statistics.
+ */
+export interface IexSessionReference { previousClose: number; high: number; low: number }
+export interface IexTrade { symbol: string; price: number; quantity: number; time: number; id: string; session?: IexSessionReference }
+/** Validated subset of an Alpaca IEX snapshot, as returned by `/api/alpaca`. */
+export interface IexSnapshot {
+  trade: { price: number; quantity: number; time: number; id: string } | null;
+  minute: OHLCV | null; daily: OHLCV | null; previousClose: number | null;
+}
 export interface IexBar { symbol: string; bar: OHLCV; daily: boolean; correction: boolean }
 const object = (value: unknown): value is Record<string, unknown> => typeof value === "object" && value !== null && !Array.isArray(value);
 export function validAlpacaCredentials(value: unknown): value is AlpacaCredentials {

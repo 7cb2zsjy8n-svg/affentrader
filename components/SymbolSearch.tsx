@@ -68,6 +68,7 @@ function SymbolSearchModal({ target }: { target: "chart" | "watchlist" }) {
     [searchPreferences.enabledExchanges],
   );
   const alpacaEnabled = useAlpacaStore(state => state.enabled);
+  const alpacaServer = useAlpacaStore(state => state.server === true);
   const feed = equityFeed === "sip" && target === "watchlist" ? "yahoo" : equityFeed;
   const alpaca = useCallback((m: SearchMarket) => feed !== "yahoo" && (m === "stock" || m === "etf"), [feed]);
   const equitySymbol = feed === "sip" ? sipSymbol : iexSymbol;
@@ -491,7 +492,7 @@ function SymbolSearchModal({ target }: { target: "chart" | "watchlist" }) {
       ) : null}
       <div className="search-caption">
         <span>SYMBOL / NAME</span>
-        <span>{market === "all" ? "SOURCE / 24H TURNOVER" : market === "crypto" ? "SPOT" : market === "perps" ? "PERPETUAL" : alpaca(market) ? `${equityVenue.toUpperCase()} · ALPACA KEY REQUIRED` : "YAHOO FINANCE · DELAYED"}</span>
+        <span>{market === "all" ? "SOURCE / 24H TURNOVER" : market === "crypto" ? "SPOT" : market === "perps" ? "PERPETUAL" : alpaca(market) ? `${equityVenue.toUpperCase()} · ${alpacaServer ? "SERVER KEYS" : "ALPACA KEY REQUIRED"}` : "YAHOO FINANCE · DELAYED"}</span>
       </div>
       <div className="search-results" ref={resultsRef}>
         {results.map((s, idx) => (
@@ -559,7 +560,7 @@ function SymbolSearchModal({ target }: { target: "chart" | "watchlist" }) {
             ? "Spot markets from Binance, Kraken and Bybit."
             : market === "perps"
               ? "Perpetual markets from Hyperliquid and Bybit. Equity perpetuals are separate from listed shares."
-              : alpaca(market) ? feed === "sip" ? "Consolidated US stock history with a 16-minute cutoff. Alpaca credentials are required." : "Real-time IEX trades and minute bars. Account key required in Market data connections. 30-symbol stream limit." : "Stocks, ETFs, indices and forex come from Yahoo Finance and are typically delayed 15 minutes for US exchanges."}
+              : alpaca(market) ? feed === "sip" ? `Consolidated US stock history with a 16-minute cutoff. ${alpacaServer ? "Uses this server's Alpaca keys." : "Alpaca credentials are required."}` : alpacaServer ? "IEX trades and minute bars through this server's Alpaca keys, refreshed every 5 seconds. Up to 100 symbols." : "Real-time IEX trades and minute bars. Account key required in Market data connections. 30-symbol stream limit." : "Stocks, ETFs, indices and forex come from Yahoo Finance and are typically delayed 15 minutes for US exchanges."}
         {needsBybit && bybitUnavailable ? (
           <span role="status">
             {" "}Bybit data is temporarily unavailable.{" "}
