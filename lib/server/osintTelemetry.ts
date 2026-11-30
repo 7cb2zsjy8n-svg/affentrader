@@ -201,7 +201,7 @@ export async function fetchExtendedOsintTelemetry(
     Promise.allSettled(corridorPromises),
     fetchChokepointMarineConditions(fetcher),
     fetcher("https://gcaptain.com/feed/", {
-      headers: { "User-Agent": "AffenTerminal/1.0" },
+      headers: { "User-Agent": "Tradingchart/1.0" },
       signal: AbortSignal.timeout(5_000),
     }).catch(() => null),
   ]);

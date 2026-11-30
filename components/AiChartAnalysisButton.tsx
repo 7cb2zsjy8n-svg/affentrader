@@ -130,7 +130,7 @@ export function AiChartAnalysisButton() {
   const copyReport = async () => {
     if (!report || typeof navigator === "undefined" || !navigator.clipboard) return;
     const lines = [
-      `AffenTerminal AI Analyse v2 — ${symbolLabel(symbol)} (${timeframe})`,
+      `Tradingchart AI Analyse v2 — ${symbolLabel(symbol)} (${timeframe})`,
       `Setup: ${report.setupQuality} | Bias: ${report.bias.toUpperCase()} (${report.confidence}%)`,
       `Headline: ${report.headline}`,
       `Metriken: ADX(14) ${report.adx14.toFixed(0)} | RSI(14) ${report.rsi14 !== null ? report.rsi14.toFixed(1) : "—"} | Rel. Vol ${report.relativeVolume.toFixed(1)}x | ATR ${report.atrPct.toFixed(2)}%`,

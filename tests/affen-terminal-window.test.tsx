@@ -53,7 +53,7 @@ describe("AffenTerminalWindow Shell & Telemetry", () => {
     it("renders the terminal brand and linked symbol in the window header", () => {
       const { container } = render(<AffenTerminalWindow initialView="opps" initialTicker="QCOM" />);
       const brand = container.querySelector(".affen-brand-block")!;
-      expect(brand.textContent).toContain("AffenTerminal");
+      expect(brand.textContent).toContain("Tradingchart Terminal");
 
       const sync = container.querySelector(".affen-sync-block")!;
       expect(sync.querySelector('[aria-label="Verknüpftes Symbol QCOM"]')?.textContent).toBe("QCOM");
@@ -206,7 +206,7 @@ describe("AffenTerminalWindow Shell & Telemetry", () => {
         useChartStore.setState({ symbol: "YF:NVDA" });
       });
 
-      expect(document.title).toContain("AffenTerminal · NVDA");
+      expect(document.title).toContain("Tradingchart Terminal · NVDA");
     });
   });
 

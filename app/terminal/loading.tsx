@@ -4,7 +4,7 @@ export default function TerminalLoading() {
   return (
     <div
       role="status"
-      aria-label="Lade AffenTerminal…"
+      aria-label="Lade Tradingchart Terminal…"
       style={{
         display: "grid",
         placeItems: "center",
@@ -18,7 +18,7 @@ export default function TerminalLoading() {
       <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "12px" }}>
         <AffenMark size={56} variant="tile" />
         <strong style={{ color: "var(--text, #f0f4f8)", letterSpacing: "0.06em" }}>
-          AFFENTERMINAL PRO
+          TRADINGCHART TERMINAL
         </strong>
         <span>Terminal-Module werden geladen…</span>
       </div>

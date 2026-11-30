@@ -1,4 +1,4 @@
-/* Affentrader service worker: offline notice and background push alerts. */
+/* Tradingchart service worker: offline notice and background push alerts. */
 
 const offlinePages = new Set(["/", "/terminal", "/login"]);
 const offlineHtml = `<!doctype html>
@@ -7,7 +7,7 @@ const offlineHtml = `<!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#131722">
-<title>Keine Verbindung · AffenTerminal</title>
+<title>Keine Verbindung · Tradingchart</title>
 <style>
   * { box-sizing: border-box; }
   body {
@@ -42,7 +42,7 @@ const offlineHtml = `<!doctype html>
 <body>
 <main>
   <h1>Keine Verbindung</h1>
-  <p>AffenTerminal konnte den Server nicht erreichen. Prüfe deine Internetverbindung und versuche es erneut.</p>
+  <p>Tradingchart konnte den Server nicht erreichen. Prüfe deine Internetverbindung und versuche es erneut.</p>
   <a href="">Erneut versuchen</a>
 </main>
 </body>
@@ -87,7 +87,7 @@ self.addEventListener("fetch", (event) => {
 });
 
 self.addEventListener("push", (event) => {
-  let data = { title: "Affentrader", body: "An alert fired.", tag: "alert" };
+  let data = { title: "Tradingchart", body: "An alert fired.", tag: "alert" };
   try {
     data = { ...data, ...event.data.json() };
   } catch {

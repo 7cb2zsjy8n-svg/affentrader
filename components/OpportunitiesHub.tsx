@@ -428,7 +428,7 @@ export function OpportunitiesHub({
           {stopped && " · Angehalten"}
         </p>
         {result && <button type="button" className="button small" disabled={!filtered.length} onClick={() =>
-          downloadFile(`affenterminal-opportunities-${result.market}-${result.benchmarkSession}.csv`, opportunitiesToCsv(filtered, result, true), "text/csv;charset=utf-8")
+          downloadFile(`tradingchart-opportunities-${result.market}-${result.benchmarkSession}.csv`, opportunitiesToCsv(filtered, result, true), "text/csv;charset=utf-8")
         }>CSV</button>}
       </div>
       {error && (

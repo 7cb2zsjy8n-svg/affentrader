@@ -901,7 +901,7 @@ function IndicatorPickerModal() {
       <div className="modal-footnote">
         <Code2 size={14} />
         Have a LuxAlgo script? Paste or import it in the Pine editor. Included
-        structure studies are original AffenTerminal implementations.
+        structure studies are original Tradingchart implementations.
       </div>
     </Modal>
   );

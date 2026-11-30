@@ -36,7 +36,7 @@ export async function POST(request: NextRequest) {
   try {
     const body = (await readJson(request, 8 * 1024)) as { subscription?: unknown; test?: boolean };
     if (body.test) {
-      const result = await sendPush({ title: "Affentrader", body: "Push notifications are working.", tag: "test" });
+      const result = await sendPush({ title: "Tradingchart", body: "Push notifications are working.", tag: "test" });
       return NextResponse.json(result);
     }
     if (!validSubscription(body.subscription)) throw new HttpError(400, "Invalid push subscription.");

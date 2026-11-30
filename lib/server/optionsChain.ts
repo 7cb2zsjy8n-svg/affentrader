@@ -118,7 +118,7 @@ async function fetchDeribitOptions(
 ): Promise<OptionsAnalytics> {
   const url = `https://www.deribit.com/api/v2/public/get_book_summary_by_currency?currency=${encodeURIComponent(currency)}&kind=option`;
   const res = await fetcher(url, {
-    headers: { accept: "application/json", "user-agent": "AffenTerminal/1.0" },
+    headers: { accept: "application/json", "user-agent": "Tradingchart/1.0" },
     cache: "no-store",
     signal,
   });

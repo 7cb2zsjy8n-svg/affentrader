@@ -65,7 +65,7 @@ await fs.writeFile(entry, 'export { PineTS } from "./PineTS.class";\nexport { In
 const result = await build({ entryPoints: [entry], outfile: out, bundle: true, platform: "browser", format: "esm", target: "es2022",
   minify: true, legalComments: "eof", nodePaths: [path.dirname(packageRoot)], alias: { "@pinets": sourceRoot },
   tsconfigRaw: { compilerOptions: { experimentalDecorators: true } },
-  banner: { js: "// SPDX-License-Identifier: AGPL-3.0-only\n// PineTS 0.13.0 Copyright (C) 2026 LuxAlgo. Modified intrabar broker path: Affentrader.\n// Reproducible source: scripts/build-strategy-runtime.mjs and pinets-magnifier-patch.mjs.\n" },
+  banner: { js: "// SPDX-License-Identifier: AGPL-3.0-only\n// PineTS 0.13.0 Copyright (C) 2026 LuxAlgo. Modified intrabar broker path: Tradingchart.\n// Reproducible source: scripts/build-strategy-runtime.mjs and pinets-magnifier-patch.mjs.\n" },
 });
 if (result.errors.length) throw new Error("Strategy runtime build failed.");
 await fs.writeFile(path.join(outputRoot, "strategy-runtime.d.ts"), `import { PineTS as BasePineTS, type Context } from "pinets";
@@ -81,4 +81,4 @@ export declare class PineTS extends BasePineTS {
 `);
 await fs.copyFile(path.join(packageRoot, "LICENSE"), path.join(outputRoot, "PineTS-LICENSE"));
 await fs.writeFile(manifestFile, JSON.stringify({ version: info.version, hash, license: "AGPL-3.0-only", extension: "intrabar magnifier, observed-price strategy broker and native fill events" }, null, 2));
-console.log("[affentrader] Generated PineTS intrabar runtime (0.13.0).");
+console.log("[tradingchart] Generated PineTS intrabar runtime (0.13.0).");

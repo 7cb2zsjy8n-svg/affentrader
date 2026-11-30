@@ -277,7 +277,7 @@ function matchKnownTokenizedEquity(candidate: string): string | null {
 }
 
 /**
- * Resolves any AffenTerminal chart symbol — Yahoo, Alpaca IEX/SIP, Hyperliquid (main + builder DEXes
+ * Resolves any Tradingchart chart symbol — Yahoo, Alpaca IEX/SIP, Hyperliquid (main + builder DEXes
  * like `HL:xyz:NVDA`, `HL:xyz:XYZ100`, `HL:flx:TSLA`), Bybit (`BYBIT:LINEAR:NVDAUSDT`, `BYBIT:SPOT:AAPLXUSDT`),
  * Binance (`NVDAUSDT`, `PAXGUSDT`, `BTCUSDT`), Kraken (`KRK:NVDAX/USD`), or plain tickers —
  * into a free zero-API-key options target (US Equity/ETF/Index or Deribit Crypto).

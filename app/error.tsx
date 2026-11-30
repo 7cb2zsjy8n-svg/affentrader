@@ -37,7 +37,7 @@ export default function WorkspaceError({
       <section className="route-fallback-card">
         <span className="route-fallback-brand">
           <AlertTriangle size={14} aria-hidden="true" />
-          AFFENTERMINAL · WORKSPACE RECOVERY
+          TRADINGCHART · WORKSPACE RECOVERY
         </span>
         <h1>Chart workspace interrupted</h1>
         <p>{message}</p>

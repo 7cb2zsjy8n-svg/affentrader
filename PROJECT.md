@@ -1,4 +1,4 @@
-# Project: AffenTerminal Professional Bloomberg-Style Transformation
+# Project: Tradingchart Professional Bloomberg-Style Transformation
 
 ## Architecture
 - **Application Core**: Next.js 16.4.3 (Webpack bundler), React 19.2.0, TypeScript 5.9.3 (strict mode).

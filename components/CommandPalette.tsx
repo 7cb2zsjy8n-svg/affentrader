@@ -63,7 +63,7 @@ const PANEL_ACTIONS: ReadonlyArray<{
   keywords: string;
   icon: typeof Activity;
 }> = [
-  { id: "terminal", label: "AffenTerminal öffnen", keywords: "terminal research opps setups noisemeter", icon: Terminal },
+  { id: "terminal", label: "Tradingchart Terminal öffnen", keywords: "terminal research opps setups noisemeter", icon: Terminal },
   { id: "strategy", label: "Strategy Tester öffnen", keywords: "strategy backtest walk forward monte carlo", icon: BarChart3 },
   { id: "orderflow", label: "Order Flow Panel öffnen", keywords: "orderflow footprint cvd volume profile", icon: Layers },
   { id: "trading", label: "Paper Trading öffnen", keywords: "paper trading order ticket risk sizer", icon: Wallet },
@@ -347,7 +347,7 @@ function CommandPaletteModal() {
       {
         id: "app-terminal-window",
         group: "App",
-        label: "AffenTerminal in neuem Fenster öffnen",
+        label: "Tradingchart Terminal in neuem Fenster öffnen",
         keywords: "terminal popout fenster window noisemeter",
         icon: ExternalLink,
         run: () => {

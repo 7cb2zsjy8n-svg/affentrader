@@ -51,6 +51,6 @@ Limits and next comparison: this establishes diagonal membership and threshold
 semantics, not full rendering/source equivalence. The same reference inspection
 found highlight and value recolor default off, independent Ask/Bid outline colors,
 independent Ask/Bid text colors, configurable 1–10 highlight width (default 2), and
-a 100–10,000 percent ratio control. Affentrader's current default-on switches and
+a 100–10,000 percent ratio control. Tradingchart's current default-on switches and
 shared colors/ratio UI remain a concrete implementation gap. Direct full-mode
 pixel comparison, populated multi-chart and recorded browser Replay remain open.

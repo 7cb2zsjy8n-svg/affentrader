@@ -1,8 +1,8 @@
-# Affentrader
+# Tradingchart
 
-A self-hosted charting workspace for crypto, stocks from 18 exchanges, ETFs, indices, forex and Hyperliquid perpetual futures, built with Next.js App Router, TypeScript, Tailwind CSS, Zustand, Vela 0.9.0 and Vela-PineTS 0.3.0. The interface follows the observed TradingView chart layout and design language, with its own Affentrader identity. The [parity audit](docs/tradingview-parity.md) lists every TradingView capability against what is implemented, how it was checked, and what cannot be delivered from a repository (native mobile apps, user accounts, hosted infrastructure, third-party protected scripts).
+A self-hosted charting workspace for crypto, stocks from 18 exchanges, ETFs, indices, forex and Hyperliquid perpetual futures, built with Next.js App Router, TypeScript, Tailwind CSS, Zustand, Vela 0.9.0 and Vela-PineTS 0.3.0. The interface follows the observed TradingView chart layout and design language, with its own Tradingchart identity. The [parity audit](docs/tradingview-parity.md) lists every TradingView capability against what is implemented, how it was checked, and what cannot be delivered from a repository (native mobile apps, user accounts, hosted infrastructure, third-party protected scripts).
 
-![Affentrader Dark Charting Workspace](docs/screenshots/workspace-dark.png)
+![Tradingchart Dark Charting Workspace](docs/screenshots/workspace-dark.png)
 
 ## Screenshots
 
@@ -30,17 +30,17 @@ A self-hosted charting workspace for crypto, stocks from 18 exchanges, ETFs, ind
   <tr>
     <td align="center">
       <strong>Interactive Indicators &amp; Strategies Picker (108 Studies)</strong><br />
-      <img src="docs/screenshots/indicators-catalog.png" alt="Affentrader Indicators and Strategies modal showing 108 searchable studies across all categories" width="100%" />
+      <img src="docs/screenshots/indicators-catalog.png" alt="Tradingchart Indicators and Strategies modal showing 108 searchable studies across all categories" width="100%" />
     </td>
     <td align="center">
       <strong>Live Order Flow, Footprint, CVD, Heatmaps &amp; Volume Profiles</strong><br />
-      <img src="docs/screenshots/indicators-orderflow.png" alt="Affentrader Order Flow indicator selection including VWAP Bands, CVD, Volume Delta, Rolling Volume Profile and Volume Tails" width="100%" />
+      <img src="docs/screenshots/indicators-orderflow.png" alt="Tradingchart Order Flow indicator selection including VWAP Bands, CVD, Volume Delta, Rolling Volume Profile and Volume Tails" width="100%" />
     </td>
   </tr>
   <tr>
     <td align="center">
-      <strong>AffenTerminal — 3-Pane Research Workstation</strong><br />
-      <img src="docs/screenshots/terminal.png" alt="AffenTerminal 3-Pane Research Workstation with Setups, Fundamentals and Global Markets" width="100%" />
+      <strong>Tradingchart — 3-Pane Research Workstation</strong><br />
+      <img src="docs/screenshots/terminal.png" alt="Tradingchart 3-Pane Research Workstation with Setups, Fundamentals and Global Markets" width="100%" />
     </td>
     <td align="center">
       <strong>NoiseMeter — T+1 Volatility &amp; Pattern Scanner</strong><br />
@@ -50,11 +50,11 @@ A self-hosted charting workspace for crypto, stocks from 18 exchanges, ETFs, ind
   <tr>
     <td align="center">
       <strong>Light Theme Workspace</strong><br />
-      <img src="docs/screenshots/workspace-light.png" alt="Affentrader Light Theme Charting Workspace" width="100%" />
+      <img src="docs/screenshots/workspace-light.png" alt="Tradingchart Light Theme Charting Workspace" width="100%" />
     </td>
     <td align="center">
       <strong>Mobile / PWA Charting</strong><br />
-      <img src="docs/screenshots/mobile.png" alt="Affentrader Mobile Charting Workspace" width="220" />
+      <img src="docs/screenshots/mobile.png" alt="Tradingchart Mobile Charting Workspace" width="220" />
     </td>
   </tr>
 </table>
@@ -80,7 +80,7 @@ pnpm install
 pnpm dev
 ```
 
-Open [localhost:3000](http://localhost:3000). On Windows, double-click `Start-Affentrader.cmd` to run the production build. The launcher reports the URL if Affentrader is already running. For a production build manually:
+Open [localhost:3000](http://localhost:3000). On Windows, double-click `Start-Tradingchart.cmd` to run the production build. The launcher reports the URL if Tradingchart is already running. For a production build manually:
 
 ```powershell
 pnpm build
@@ -91,7 +91,7 @@ Node.js 20.9 or newer is required. No exchange account, API key, or browser logi
 
 ### Server key
 
-Features that store data on, or send requests from, the server (server-side alerts, webhooks, push subscriptions, publishing scripts) require an access key. It is created on first use (or by `Start-Affentrader.cmd`, which prints it) and stored in `.data/access-key.txt`. Paste it into the **Server** field of the alert form or the Community scripts dialog. Keep `.data/` private and out of version control; it holds the key, alert rules, VAPID push keys, synced workspaces and published scripts. Set `AFFENTRADER_DATA` to move it.
+Features that store data on, or send requests from, the server (server-side alerts, webhooks, push subscriptions, publishing scripts) require an access key. It is created on first use (or by `Start-Tradingchart.cmd`, which prints it) and stored in `.data/access-key.txt`. Paste it into the **Server** field of the alert form or the Community scripts dialog. Keep `.data/` private and out of version control; it holds the key, alert rules, VAPID push keys, synced workspaces and published scripts. Set `AFFENTRADER_DATA` to move it.
 
 If you expose the app beyond your own machine, put it behind HTTPS and an authenticating proxy: reading shared scripts and the sync endpoint are protected only by unguessable keys, not by user accounts.
 
@@ -176,7 +176,7 @@ Browser alerts run only while the tab is open. Server-side alerts (Binance, Hype
 
 ## Pine compatibility and study provenance
 
-The included structure, order-block-zone, FVG, liquidity and k-NN scripts are original Affentrader implementations. They are not the proprietary LuxAlgo SMC or paid indicator products. To use a LuxAlgo script, import/paste its available source and register any `Author/Library/Version` dependencies in **Pine editor → Manage Pine libraries**. PineTS compatibility determines which Pine features execute; arbitrary protected or unavailable source cannot be reproduced by a charting bridge.
+The included structure, order-block-zone, FVG, liquidity and k-NN scripts are original Tradingchart implementations. They are not the proprietary LuxAlgo SMC or paid indicator products. To use a LuxAlgo script, import/paste its available source and register any `Author/Library/Version` dependencies in **Pine editor → Manage Pine libraries**. PineTS compatibility determines which Pine features execute; arbitrary protected or unavailable source cannot be reproduced by a charting bridge.
 
 The k-NN example uses RSI distance to classify historical next-bar outcomes; the training samples begin two bars back. Swing structure confirms pivots after the configured right-hand bars. The ZigZag’s unfinished leg and Ichimoku’s displaced plots retain their normal indicator semantics.
 

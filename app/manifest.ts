@@ -4,8 +4,8 @@ const shortcutIcon = { src: "/icons/icon-192.png", sizes: "192x192", type: "imag
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "AffenTerminal",
-    short_name: "AffenTerminal",
+    name: "Tradingchart",
+    short_name: "Tradingchart",
     description: "Charting workspace with alerts, screeners and paper trading.",
     start_url: "/",
     scope: "/",
@@ -24,14 +24,14 @@ export default function manifest(): MetadataRoute.Manifest {
         sizes: "780x1688",
         type: "image/png",
         form_factor: "narrow",
-        label: "AffenTerminal chart on a phone",
+        label: "Tradingchart chart on a phone",
       },
       {
         src: "/screenshots/workspace-tablet.png",
         sizes: "1180x820",
         type: "image/png",
         form_factor: "wide",
-        label: "AffenTerminal chart on a landscape tablet",
+        label: "Tradingchart chart on a landscape tablet",
       },
     ],
     shortcuts: [

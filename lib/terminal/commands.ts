@@ -31,7 +31,7 @@ export type ParsedTerminalCommand =
   | { kind: "unknown"; raw: string };
 
 /**
- * Parses Bloomberg-style AffenTerminal commands such as:
+ * Parses Bloomberg-style Tradingchart commands such as:
  * - Layout: `SPLIT 1`, `SPLIT 2`, `SPLIT 3`, `1-PANE`, `2-PANE`, `3-PANE`, `GRID`, `PANE 1`, `PANE 2`, `PANE 3`, `CLEAR`
  * - Orders: `BUY AAPL`, `BUY AAPL 100`, `SELL NVDA 50`, `BUY TSLA 10 @ 250`
  * - Shortcuts: `HELP`, `QUOTE <TICKER>`, `DES <TICKER>`, `WEI`

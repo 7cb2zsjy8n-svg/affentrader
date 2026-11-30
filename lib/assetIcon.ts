@@ -142,7 +142,7 @@ function matchForex(raw: string): AssetIconDescriptor | null {
   return { key: `forex:${a}${b}`, category: "forex", code: `${a}${b}`, monogram: a };
 }
 
-/** Resolve any AffenTerminal symbol ID (Binance, Hyperliquid, Bybit, Kraken, Yahoo, Alpaca) to a canonical asset icon key. */
+/** Resolve any Tradingchart symbol ID (Binance, Hyperliquid, Bybit, Kraken, Yahoo, Alpaca) to a canonical asset icon key. */
 export function resolveAssetIconKey(symbol: string): AssetIconDescriptor {
   const trimmed = (symbol || "BTCUSDT").trim();
   const provider = providerOf(trimmed);

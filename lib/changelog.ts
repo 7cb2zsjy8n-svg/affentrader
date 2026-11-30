@@ -23,6 +23,19 @@ export const CHANGELOG_CATEGORY_LABELS: Record<ChangelogCategory, string> = {
 
 export const CHANGELOG_RELEASES: readonly ChangelogRelease[] = [
   {
+    id: "2026-11-30-rename-tradingchart",
+    date: "2026-11-30",
+    version: "v2.0",
+    headline: "Neuer Name: Tradingchart",
+    items: [
+      {
+        category: "improvement",
+        title: "AffenTerminal heißt jetzt Tradingchart",
+        detail: "App-Name, Browser-Tab, installierte App, Startbildschirm, Impressum und Datenschutz tragen den neuen Namen; das Research-Fenster heißt „Tradingchart Terminal“. Gespeicherte Workspaces, Watchlists, Alarme, Logins und Server-Schlüssel bleiben unverändert erhalten.",
+      },
+    ],
+  },
+  {
     id: "2026-11-30-deriv-forex-metals-indices",
     date: "2026-11-30",
     version: "v2.0",

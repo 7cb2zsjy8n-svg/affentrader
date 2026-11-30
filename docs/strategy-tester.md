@@ -4,7 +4,7 @@ The bottom panel runs Pine v5/v6 `strategy()` scripts in the PineTS 0.13.0 broke
 
 ## Workflow
 
-1. Open **Strategy tester**. Select EMA crossover, RSI mean reversion or Donchian breakout, or import/paste an available strategy source using **Strategy source code**. The included examples are original Affentrader scripts.
+1. Open **Strategy tester**. Select EMA crossover, RSI mean reversion or Donchian breakout, or import/paste an available strategy source using **Strategy source code**. The included examples are original Tradingchart scripts.
 2. Use **Strategy inputs** to scan the real Pine input schema in a worker. Set inputs by their stable runtime IDs. Imported libraries resolve through the workspace's registered Pine libraries, including transitive dependencies.
 3. Set initial capital, order size, commission model, slippage, pyramiding, margins and fill timing under **Strategy properties**. These values override the source declaration. Accounting uses the actual provider currency: Binance quote currency, Hyperliquid USDC, or Yahoo metadata (including EUR and GBp pence). There is no hidden conversion between currencies. Optional point-value, tick-size and quantity-step overrides are recorded in the report; zero uses provider rules or disclosed estimates.
 4. Choose a maximum of 100–20,000 bars and optional UTC bounds. The end is exclusive. The active symbol selects Binance, Hyperliquid or Yahoo history. Binance custom time intervals use the shared source-planning/resampling pipeline; Hyperliquid supplies at most its latest 5,000 native candles, and Yahoo retains its provider-specific history limits. Data is deduplicated and OHLCV-validated. A provider failure is an error; it never silently substitutes simulated history.

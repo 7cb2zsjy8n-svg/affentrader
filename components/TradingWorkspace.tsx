@@ -92,7 +92,7 @@ export default function TradingWorkspace({ deployment, initialSidebar }: Workspa
     return (
       <div className="boot-screen">
         <AffenMark size={64} variant="tile" />
-        <strong>AffenTerminal</strong>
+        <strong>Tradingchart</strong>
         <span>Market · Orderflow · Quant</span>
         {deployment}
       </div>

@@ -139,7 +139,7 @@ export async function POST(request: NextRequest) {
       timeframe: "15m",
       price: 0,
       time: Date.now(),
-      message: "Test delivery from Affentrader.",
+      message: "Test delivery from Tradingchart.",
       source: "server",
     });
     return NextResponse.json({ delivered: true });

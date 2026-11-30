@@ -126,7 +126,7 @@ function MainMenuContent({
       <div className="menu-product">
         <AffenMark size={34} variant="tile" />
         <div>
-          AffenTerminal<span>Pro Market &amp; Orderflow GUI</span>
+          Tradingchart<span>Pro Market &amp; Orderflow GUI</span>
         </div>
       </div>
       <div className="popover-label">Konto &amp; Sync</div>
@@ -255,12 +255,12 @@ function MainMenuContent({
               const group = linkGroup === "off" ? "red" : linkGroup;
               if (linkGroup === "off") setLinkGroup("red");
               if (!openAffenTerminalWindow("opps", undefined, group))
-                useChartStore.getState().toast("Pop-up blocked", "Allow pop-ups for this site to open AffenTerminal GUI.", "error");
+                useChartStore.getState().toast("Pop-up blocked", "Allow pop-ups for this site to open Tradingchart Terminal.", "error");
               close();
             }}
           >
             <ExternalLink size={16} />
-            Open AffenTerminal GUI ↗
+            Open Tradingchart Terminal ↗
           </button>
         </>
       )}

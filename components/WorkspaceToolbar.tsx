@@ -76,7 +76,7 @@ export function WorkspaceToolbar({
     if (!openAffenTerminalWindow("opps", ticker, group)) {
       useChartStore
         .getState()
-        .toast("Pop-up blockiert", "Bitte Pop-ups erlauben, um AffenTerminal im externen Fenster zu öffnen.", "error");
+        .toast("Pop-up blockiert", "Bitte Pop-ups erlauben, um Tradingchart Terminal im externen Fenster zu öffnen.", "error");
     }
   };
   const search = (
@@ -119,12 +119,12 @@ export function WorkspaceToolbar({
         <button
           type="button"
           className="toolbar-button affen-terminal-launch"
-          aria-label="AffenTerminal extern öffnen"
-          title="AffenTerminal GUI im externen Fenster öffnen"
+          aria-label="Tradingchart Terminal extern öffnen"
+          title="Tradingchart Terminal im externen Fenster öffnen"
           onClick={launchTerminalWindow}
         >
           <AffenMark size={16} variant="icon" />
-          <span>AffenTerminal ↗</span>
+          <span>Terminal ↗</span>
         </button>
       ) : null}
       {search}

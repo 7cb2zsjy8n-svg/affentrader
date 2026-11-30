@@ -8,7 +8,7 @@ export interface AffenMarkProps {
 }
 
 /**
- * Minimalist geometric AffenTerminal brand mark — brushed titanium primate crest
+ * Minimalist geometric Tradingchart brand mark — brushed titanium primate crest
  * with signature amber-gold bullish apex on OLED obsidian dark.
  */
 export function AffenMark({

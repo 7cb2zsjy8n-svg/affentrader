@@ -42,5 +42,5 @@ export function captureLayoutSnapshot(tiles:readonly SnapshotTile[],options:{bac
   }
   ctx.fillStyle=options.textColor;ctx.font=`${11*layout.ratio}px "Trebuchet MS",Arial,sans-serif`;ctx.textBaseline="middle";ctx.fillText(`${capturedAt.replace("T"," ").slice(0,19)} UTC · ${tiles.length} charts`,10*layout.ratio,layout.height+11*layout.ratio);
   const image=canvas.toDataURL("image/png");if(!image.startsWith("data:image/png;base64,"))throw new Error("The browser did not produce a PNG snapshot.");
-  return{image,filename:`Affentrader-${tiles.length}-charts.png`,width:canvas.width,height:canvas.height,title:`Visible layout · ${tiles.length} charts`,source:new Set(tiles.map(t=>t.source)).size===1?tiles[0].source:"Mixed sources",capturedAt,scope:"layout",chartCount:tiles.length};
+  return{image,filename:`Tradingchart-${tiles.length}-charts.png`,width:canvas.width,height:canvas.height,title:`Visible layout · ${tiles.length} charts`,source:new Set(tiles.map(t=>t.source)).size===1?tiles[0].source:"Mixed sources",capturedAt,scope:"layout",chartCount:tiles.length};
 }

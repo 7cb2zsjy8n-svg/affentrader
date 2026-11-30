@@ -7,7 +7,7 @@ if (!usesNetlifyStorage()) {
   startAlertRunner();
   void accessKey().then(() =>
   console.log(
-    `[affentrader] Server access key is available in ${dataDir()}/access-key.txt`,
+    `[tradingchart] Server access key is available in ${dataDir()}/access-key.txt`,
   ),
   );
 }

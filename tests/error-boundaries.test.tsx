@@ -105,7 +105,7 @@ describe("Error boundaries & Next.js 16 route fallbacks", () => {
     const err = Object.assign(new Error("Terminal pane fault"), { digest: "DIGEST-TERM-99" });
 
     const { container } = render(<TerminalError error={err} retry={retry} />);
-    expect(container.textContent).toContain("AffenTerminal view interrupted");
+    expect(container.textContent).toContain("Tradingchart Terminal view interrupted");
     expect(container.textContent).toContain("Terminal pane fault");
     expect(container.textContent).toContain("DIGEST-TERM-99");
 

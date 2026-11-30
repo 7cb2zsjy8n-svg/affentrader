@@ -18,7 +18,7 @@ scripts. Its parent creates the iframe and installs a plain `error` event listen
 but never creates or calls a MutationObserver. The parent's error output remains
 empty while the browser's diagnostic log reports the non-Node `observe` argument.
 
-This excludes Affentrader, Vela and Netlify badge code as necessary causes of this
+This excludes Tradingchart, Vela and Netlify badge code as necessary causes of this
 specific reproduction. An injected browser/automation observer or frame lifecycle
 in the inspection environment is the supported explanation; the exact injected
 call site was not exposed by the browser log API. This is not a claim that every

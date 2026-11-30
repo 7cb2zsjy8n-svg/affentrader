@@ -6,7 +6,7 @@ import { HttpError } from "./security";
 type Community = (typeof REDDIT_COMMUNITIES)[number];
 type ProviderResult = { posts: SocialPost[]; status: SocialSourceStatus };
 const REDDIT = "https://www.reddit.com";
-const USER_AGENT = "web:affenterminal:1.0 (market research)";
+const USER_AGENT = "web:tradingchart:1.0 (market research)";
 const X_QUERY = '("stocks" OR "aktie" OR "börse" OR "wallstreetbets") has:cashtags -is:retweet';
 const RESPONSE_LIMIT = 768 * 1024;
 const CACHE_MS = 120_000;

@@ -1,5 +1,5 @@
 export const STRUCTURE_SCRIPT = `//@version=5
-indicator("Market structure · Affentrader", overlay=true, max_lines_count=100, max_boxes_count=100)
+indicator("Market structure · Tradingchart", overlay=true, max_lines_count=100, max_boxes_count=100)
 length = input.int(5, "Swing length", minval=2)
 showBlocks = input.bool(true, "Order blocks")
 showGaps = input.bool(true, "Fair value gaps")
@@ -37,7 +37,7 @@ if showGaps and high < low[2] and barstate.isconfirmed
 plot(swingHigh, "Swing high", color=color.new(color.red, 40), style=plot.style_stepline)
 plot(swingLow, "Swing low", color=color.new(color.teal, 40), style=plot.style_stepline)`;
 export const LIQUIDITY_SCRIPT = `//@version=5
-indicator("Liquidity sweeps · Affentrader", overlay=true)
+indicator("Liquidity sweeps · Tradingchart", overlay=true)
 length = input.int(20, "Lookback", minval=2)
 upper = ta.highest(high, length)[1]
 lower = ta.lowest(low, length)[1]
@@ -48,7 +48,7 @@ plot(lower, "Sell-side liquidity", color=color.new(color.teal, 50))
 plotshape(buySweep, title="Bullish sweep", style=shape.triangleup, location=location.belowbar, color=color.teal, size=size.small)
 plotshape(sellSweep, title="Bearish sweep", style=shape.triangledown, location=location.abovebar, color=color.red, size=size.small)`;
 export const KNN_SCRIPT = `//@version=5
-indicator("k-NN momentum · Affentrader", overlay=false)
+indicator("k-NN momentum · Tradingchart", overlay=false)
 length = input.int(14, "RSI length", minval=2)
 lookback = input.int(80, "Training bars", minval=10, maxval=200)
 k = input.int(5, "Neighbors", minval=1, maxval=10)

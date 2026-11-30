@@ -43,7 +43,7 @@ export class TradeArchiveDb {
         store.createIndex("time", "tick.time"); store.createIndex("symbol", "tick.symbol"); store.createIndex("symbolTime", ["tick.symbol", "tick.time", "key"]);
       };
       request.onerror = () => { this.opened = undefined; reject(new Error("Local trade storage could not be opened.")); };
-      request.onblocked = () => { blocked = true; reject(new Error("Close older Affentrader tabs to open the trade archive.")); };
+      request.onblocked = () => { blocked = true; reject(new Error("Close older Tradingchart tabs to open the trade archive.")); };
       request.onsuccess = () => { const db = request.result; if (blocked) { db.close(); return; } db.onversionchange = () => { db.close(); this.opened = undefined; }; resolve(db); };
     });
     const pending = this.opened; void pending.catch(() => { if (this.opened === pending) this.opened = undefined; });

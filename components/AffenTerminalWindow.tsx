@@ -46,7 +46,7 @@ export function AffenTerminalWindow({
   const theme = useWorkspaceStore((s) => s.theme);
   const [macro, setMacro] = useState<GlobalMacroPulse | null>(null);
 
-  // Default standalone AffenTerminal to institutional pitch-charcoal dark when no explicit theme preference is persisted.
+  // Default standalone Tradingchart to institutional pitch-charcoal dark when no explicit theme preference is persisted.
   useEffect(() => {
     if (typeof window === "undefined") return;
     const explicitTheme = new URLSearchParams(window.location.search).get("theme");
@@ -77,7 +77,7 @@ export function AffenTerminalWindow({
     document.documentElement.style.colorScheme = resolved;
     const meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
     if (meta) meta.content = resolved === "light" ? "#ffffff" : "#131722";
-    document.title = `AffenTerminal · ${symbolLabel(symbol)}`;
+    document.title = `Tradingchart Terminal · ${symbolLabel(symbol)}`;
   }, [theme, symbol]);
 
   useEffect(() => {
@@ -136,7 +136,7 @@ export function AffenTerminalWindow({
       <header className="affen-window-header">
         <div className="affen-brand-block">
           <AffenMark size={22} variant="tile" />
-          <strong>AffenTerminal</strong>
+          <strong>Tradingchart Terminal</strong>
         </div>
 
         <div className="affen-header-actions">
@@ -226,7 +226,7 @@ export function AffenTerminalWindow({
 
       <main className="affen-window-body">
         <MarketConnections />
-        <ModuleErrorBoundary moduleName="AffenTerminal">
+        <ModuleErrorBoundary moduleName="Tradingchart">
           <ResearchTerminal
             externalWindow
             initialView={initialView}

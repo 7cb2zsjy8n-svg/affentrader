@@ -460,7 +460,7 @@ export async function fetchGlobalMacroPulse(
     Promise.allSettled(
       FRED_SERIES.map((s) =>
         fetcher(`https://fred.stlouisfed.org/graph/fredgraph.csv?id=${s.id}`, {
-          headers: { "User-Agent": "AffenTerminal/1.0" },
+          headers: { "User-Agent": "Tradingchart/1.0" },
           signal: AbortSignal.timeout(5_500),
         }).then(async (r) => (r.ok ? parseFredCsv(await r.text(), s.id, s.label, s.unit) : null)),
       ),

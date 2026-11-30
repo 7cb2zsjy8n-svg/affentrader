@@ -78,7 +78,7 @@ export function usePwa() {
   return {
     installable,
     install: async () => {
-      if (await promptInstall()) useChartStore.getState().toast("Installed", "Affentrader can now open like an app.", "success");
+      if (await promptInstall()) useChartStore.getState().toast("Installed", "Tradingchart can now open like an app.", "success");
     },
     push,
     togglePush,

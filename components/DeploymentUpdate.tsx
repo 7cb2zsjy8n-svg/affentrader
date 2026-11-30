@@ -49,7 +49,7 @@ export function DeploymentUpdate({ loadedRevision }: { loadedRevision: string })
 
   if (!available || available === loadedRevision || available === dismissed) return null;
   return (
-    <aside className="deployment-update" lang="de" aria-label="AffenTerminal-Update">
+    <aside className="deployment-update" lang="de" aria-label="Tradingchart-Update">
       <span role="status">Neue Version verfügbar</span>
       <button className="button primary" type="button" onClick={() => {
         hotStorage.flush();

@@ -60,7 +60,7 @@ export function ChangelogDialog() {
     <Modal title="Updates & Changelog" className="changelog-modal" onClose={close}>
       <div className="changelog-intro">
         <Sparkles size={16} aria-hidden="true" />
-        <span>Aktuelle Funktionen, Performance-Verbesserungen und Fehlerbehebungen in AffenTerminal.</span>
+        <span>Aktuelle Funktionen, Performance-Verbesserungen und Fehlerbehebungen in Tradingchart.</span>
       </div>
 
       <div className="changelog-filters" role="group" aria-label="Updates nach Kategorie filtern">

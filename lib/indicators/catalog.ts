@@ -207,7 +207,7 @@ export const INDICATORS: IndicatorDefinition[] = [
       "Fair value gaps": true,
     },
     description:
-      "Original Affentrader study: confirmed swings, BOS, previous-candle zones and FVGs",
+      "Original Tradingchart study: confirmed swings, BOS, previous-candle zones and FVGs",
   },
   {
     id: "liquidity",
@@ -218,7 +218,7 @@ export const INDICATORS: IndicatorDefinition[] = [
     script: LIQUIDITY_SCRIPT,
     defaults: { Lookback: 20 },
     description:
-      "Original Affentrader study: wick sweeps of prior range extremes",
+      "Original Tradingchart study: wick sweeps of prior range extremes",
   },
   {
     id: "knn",

@@ -94,7 +94,7 @@ export async function connectGoogleAccount(input: { subject: string; email: stri
     if (input.linkId) {
       const entry = entryForSession(state, input.linkSession, Date.now());
       if (!entry || entry.id !== input.linkId || entry.email !== email || (linked && linked.id !== entry.id) || (entry.googleSubject && entry.googleSubject !== input.subject)) {
-        throw new AccountError(409, "Dieses Google-Konto kann hier nicht verknüpft werden. Prüfe die E-Mail deines AffenTerminal-Kontos.");
+        throw new AccountError(409, "Dieses Google-Konto kann hier nicht verknüpft werden. Prüfe die E-Mail deines Tradingchart-Kontos.");
       }
       entry.googleSubject = input.subject;
       connected = account(entry);

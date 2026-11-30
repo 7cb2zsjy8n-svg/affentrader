@@ -566,7 +566,7 @@ export async function fetchTradingViewScannerBatch(
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        "User-Agent": "Mozilla/5.0 (compatible; AffenTerminal/1.0)",
+        "User-Agent": "Mozilla/5.0 (compatible; Tradingchart/1.0)",
       },
       body: JSON.stringify({
         filter: [{ left: "name", operation: "in_range", right: cleanTickers }],

@@ -17,7 +17,7 @@ export class PineJournalDb {
         request.result.createObjectStore("usage");
       };
       request.onerror = () => { this.opened = undefined; reject(request.error ?? new Error("Pine journal storage is unavailable.")); };
-      request.onblocked = () => reject(new Error("Close older Affentrader tabs to upgrade Pine journal storage."));
+      request.onblocked = () => reject(new Error("Close older Tradingchart tabs to upgrade Pine journal storage."));
       request.onsuccess = () => { const db = request.result; db.onversionchange = () => { db.close(); this.opened = undefined; }; resolve(db); };
     });
     return this.opened;

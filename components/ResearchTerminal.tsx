@@ -1088,7 +1088,7 @@ export function ResearchTerminal({
     <div
       className={`research-terminal affen-terminal${externalWindow ? "" : " is-embedded"}${layoutMode === "single" && !maximizedPane ? " is-single-pane" : ""}`}
       data-layout-ready={layoutReady}
-      aria-label="AffenTerminal Pro Workspace"
+      aria-label="Tradingchart Terminal Workspace"
     >
       <form
         className="terminal-command"
@@ -1250,14 +1250,14 @@ export function ResearchTerminal({
             type="button"
             className="button small affen-terminal-launch"
             aria-label="Pop-out ↗"
-            title="Open AffenTerminal in a separate synchronized window"
+            title="Open Tradingchart Terminal in a separate synchronized window"
             onClick={() => {
               const linkState = useLinkStore.getState();
               const group = linkState.group === "off" ? "red" : linkState.group;
               if (linkState.group === "off") linkState.setGroup("red");
               if (!openAffenTerminalWindow(view, ticker, group)) {
                 setStatusTone("error");
-                setMessage("Pop-up blocked — allow browser pop-ups for this site to detach AffenTerminal.");
+                setMessage("Pop-up blocked — allow browser pop-ups for this site to detach Tradingchart Terminal.");
               }
             }}
           >

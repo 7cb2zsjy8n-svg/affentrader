@@ -1,4 +1,4 @@
-# Affentrader auf Netlify
+# Tradingchart auf Netlify
 
 Das Quellpaket ist fuer einen Next.js-Build auf Netlify bestimmt. Es enthaelt
 keine lokalen Zugangsdaten, Aufzeichnungen oder installierten Abhaengigkeiten.

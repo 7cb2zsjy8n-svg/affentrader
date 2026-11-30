@@ -4,7 +4,7 @@ export default function NotFound() {
   return (
     <main className="route-fallback-screen">
       <section className="route-fallback-card">
-        <span className="route-fallback-brand">AFFENTERMINAL · 404</span>
+        <span className="route-fallback-brand">TRADINGCHART · 404</span>
         <h1>404 · Route Not Found</h1>
         <p>The requested workspace route or market resource could not be found.</p>
         <div className="route-fallback-actions">
@@ -12,7 +12,7 @@ export default function NotFound() {
             Chart Workspace
           </Link>
           <Link href="/terminal" className="button">
-            AffenTerminal
+            Tradingchart
           </Link>
         </div>
       </section>

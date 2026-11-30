@@ -2,7 +2,7 @@ import { XMLParser } from "fast-xml-parser";
 import type { InsiderFilingSummary } from "@/lib/screener/opportunities";
 
 const SEC_HEADERS = {
-  "User-Agent": "AffenTerminal OpenSourceResearch research@affenterminal.local",
+  "User-Agent": "Tradingchart OpenSourceResearch research@tradingchart.local",
   Accept: "application/json, application/xml, text/xml",
 };
 

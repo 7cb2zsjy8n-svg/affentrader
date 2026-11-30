@@ -375,7 +375,7 @@ export async function fetchOsintMapData(
   if (cached && now - cached.at < 90_000) return cached.data;
 
   const sinceMs = now - 2 * 3600_000;
-  const aisHeaders = { Accept: "application/json", "Digitraffic-User": "AffenTerminal/1.0" };
+  const aisHeaders = { Accept: "application/json", "Digitraffic-User": "Tradingchart/1.0" };
 
   const [aisLocationsRes, aisVesselsRes, adsbMilRes, adsbEuropeRes, adsbGulfRes] = await Promise.allSettled([
     fetcher(`https://meri.digitraffic.fi/api/ais/v1/locations?from=${sinceMs}`, {

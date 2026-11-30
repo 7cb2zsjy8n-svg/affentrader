@@ -6,7 +6,7 @@ function readGlobalErrorDetails(error: unknown): { message: string; digest: stri
   const message =
     error instanceof Error && error.message.trim()
       ? error.message.trim()
-      : "A critical application error occurred while rendering AffenTerminal.";
+      : "A critical application error occurred while rendering Tradingchart.";
   const digest =
     typeof error === "object" &&
     error !== null &&
@@ -35,7 +35,7 @@ export default function GlobalError({
       <head>
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
-        <title>AffenTerminal · Application Error</title>
+        <title>Tradingchart · Application Error</title>
       </head>
       <body
         style={{
@@ -74,7 +74,7 @@ export default function GlobalError({
               fontFamily: "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace",
             }}
           >
-            AFFENTERMINAL · GLOBAL RECOVERY
+            TRADINGCHART · GLOBAL RECOVERY
           </div>
           <h1 style={{ margin: "0 0 10px", fontSize: "19px", fontWeight: 700, color: "#e1e7f0" }}>
             Application shell interrupted

@@ -1,7 +1,7 @@
 # Footprint row grid — reference contract and implementation
 
 The retained public chart bundle in `artifacts/vela-footprint-reference/index.json`
-was inspected for the actual row-grid rules. Affentrader now implements the
+was inspected for the actual row-grid rules. Tradingchart now implements the
 following calculation/settings contract; complete visual parity remains unproven.
 
 Reference behavior:

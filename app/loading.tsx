@@ -4,7 +4,7 @@ export default function Loading() {
   return (
     <div
       role="status"
-      aria-label="Lade AffenTerminal Workspace…"
+      aria-label="Lade Tradingchart Workspace…"
       style={{
         display: "grid",
         placeItems: "center",
@@ -18,7 +18,7 @@ export default function Loading() {
       <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "12px" }}>
         <AffenMark size={56} variant="tile" />
         <span style={{ fontWeight: 650, fontSize: "16px", color: "var(--text, #f0f4f8)", letterSpacing: "-0.01em" }}>
-          AffenTerminal
+          Tradingchart
         </span>
         <span style={{ fontSize: "12px" }}>Market · Orderflow · Quant</span>
       </div>

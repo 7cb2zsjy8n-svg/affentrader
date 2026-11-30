@@ -112,7 +112,7 @@ export function openPopout(group: string): boolean {
   return Boolean(opened);
 }
 
-/** Build URL for the standalone AffenTerminal external GUI window. */
+/** Build URL for the standalone Tradingchart external GUI window. */
 export function affenTerminalUrl(view = "opps", ticker?: string, group = "red"): string {
   const url = new URL(window.location.href);
   url.pathname = "/terminal";
@@ -125,7 +125,7 @@ export function affenTerminalUrl(view = "opps", ticker?: string, group = "red"):
   return url.toString();
 }
 
-/** Open the standalone AffenTerminal GUI in a dedicated external browser window. */
+/** Open the standalone Tradingchart GUI in a dedicated external browser window. */
 export function openAffenTerminalWindow(view = "opps", ticker?: string, group = "red"): boolean {
   const opened = window.open(
     affenTerminalUrl(view, ticker, group),

@@ -8,7 +8,7 @@ function readErrorDetails(error: unknown): { message: string; digest: string | n
   const message =
     error instanceof Error && error.message.trim()
       ? error.message.trim()
-      : "An unexpected error interrupted AffenTerminal.";
+      : "An unexpected error interrupted Tradingchart.";
   const digest =
     typeof error === "object" &&
     error !== null &&
@@ -37,9 +37,9 @@ export default function TerminalError({
       <section className="route-fallback-card">
         <span className="route-fallback-brand">
           <AlertTriangle size={14} aria-hidden="true" />
-          AFFENTERMINAL · TERMINAL RECOVERY
+          TRADINGCHART · TERMINAL RECOVERY
         </span>
-        <h1>AffenTerminal view interrupted</h1>
+        <h1>Tradingchart Terminal view interrupted</h1>
         <p>{message}</p>
         {digest ? (
           <p className="route-fallback-digest">

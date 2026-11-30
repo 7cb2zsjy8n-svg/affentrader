@@ -26,7 +26,7 @@ describe("Mobile PWA metadata, /login CSP/safe-area & multi-leg exit scaling", (
     expect(metadata.appleWebApp).toEqual(
       expect.objectContaining({
         capable: true,
-        title: "AffenTerminal",
+        title: "Tradingchart",
         statusBarStyle: "black-translucent",
       }),
     );

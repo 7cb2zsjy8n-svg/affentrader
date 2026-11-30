@@ -139,7 +139,7 @@ function legalShell(title: string, activePath: LegalPagePath, bodyHtml: string, 
     )
     .join("");
 
-  return `<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#131722"><meta name="robots" content="noindex,nofollow"><link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png"><title>${escapeHtml(title)} · AffenTerminal</title><style>
+  return `<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#131722"><meta name="robots" content="noindex,nofollow"><link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png"><title>${escapeHtml(title)} · Tradingchart</title><style>
 *{box-sizing:border-box}
 body{margin:0;min-height:100dvh;background:#0b0e14;color:#e5e9f0;font:15px/1.6 system-ui,-apple-system,sans-serif;padding:calc(18px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) calc(28px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left))}
 .wrap{max-width:760px;margin:0 auto;border:1px solid #2b3342;border-radius:16px;background:#141923;padding:clamp(18px,4vw,34px);box-shadow:0 20px 80px #0005}
@@ -166,15 +166,15 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px;back
 .foot a{color:#adcaff;text-decoration:none}
 .foot a:hover{text-decoration:underline}
 .meta-dot{opacity:.5}
-</style></head><body><main class="wrap"><header class="top"><a class="brand" href="/">AFFENTERMINAL</a><nav class="tabs" aria-label="Rechtliche Seiten">${nav}</nav></header>${bodyHtml}<footer class="foot"><a href="/">Zum Workspace</a><span class="meta-dot">·</span><a href="/login">Anmeldung</a>${deployment}</footer></main></body></html>`;
+</style></head><body><main class="wrap"><header class="top"><a class="brand" href="/">TRADINGCHART</a><nav class="tabs" aria-label="Rechtliche Seiten">${nav}</nav></header>${bodyHtml}<footer class="foot"><a href="/">Zum Workspace</a><span class="meta-dot">·</span><a href="/login">Anmeldung</a>${deployment}</footer></main></body></html>`;
 }
 
 export function renderImpressumPage(env: Record<string, string | undefined> = process.env): string {
   const op = readLegalOperator(env);
   const businessClause = op.businessName ? ` unter der Geschäftsbezeichnung ${escapeHtml(op.businessName)}` : "";
   const operatorIntro = op.configured
-    ? `AffenTerminal ist eine browserbasierte Charting-, Marktdaten- und Analyse-Software von ${escapeHtml(op.name)}${businessClause}.`
-    : "AffenTerminal ist eine browserbasierte Charting-, Marktdaten- und Analyse-Software.";
+    ? `Tradingchart ist eine browserbasierte Charting-, Marktdaten- und Analyse-Software von ${escapeHtml(op.name)}${businessClause}.`
+    : "Tradingchart ist eine browserbasierte Charting-, Marktdaten- und Analyse-Software.";
 
   const vatSection = op.vatId
     ? `<h2>Umsatzsteuer-Identifikationsnummer</h2><p>Umsatzsteuer-Identifikationsnummer gemäß § 27a UStG: ${escapeHtml(op.vatId)}</p>`
@@ -206,10 +206,10 @@ ${mstvSection}
 
 export function renderRisikohinweisPage(env: Record<string, string | undefined> = process.env): string {
   const body = `<h1>Risikohinweis &amp; Haftungsausschluss</h1>
-<div class="callout"><strong>Keine Anlageberatung · Hohes Verlustrisiko bis zum Totalverlust</strong><p>Alle Inhalte, Charts, Indikatoren, Screener, Heatmaps, Orderflow-Ansichten, Alarme, Backtests und Kennzahlen in AffenTerminal dienen ausschließlich allgemeinen Informations-, Bildungs- und eigenen Analysezwecken. Sie stellen keine Anlageberatung, keine Anlagevermittlung, keine Finanzportfolioverwaltung und keine Kauf- oder Verkaufsempfehlung dar.</p></div>
+<div class="callout"><strong>Keine Anlageberatung · Hohes Verlustrisiko bis zum Totalverlust</strong><p>Alle Inhalte, Charts, Indikatoren, Screener, Heatmaps, Orderflow-Ansichten, Alarme, Backtests und Kennzahlen in Tradingchart dienen ausschließlich allgemeinen Informations-, Bildungs- und eigenen Analysezwecken. Sie stellen keine Anlageberatung, keine Anlagevermittlung, keine Finanzportfolioverwaltung und keine Kauf- oder Verkaufsempfehlung dar.</p></div>
 
 <h2>1. Keine Anlage-, Steuer- oder Rechtsberatung</h2>
-<p>AffenTerminal erbringt keine regulierten Wertpapierdienstleistungen im Sinne des Wertpapierhandelsgesetzes (WpHG), des Wertpapierinstitutsgesetzes (WpIG), des Kreditwesengesetzes (KWG) oder der MiFID-II-Richtlinie und veröffentlicht keine Finanzanalysen im Sinne der Marktmissbrauchsverordnung (MAR). Die dargestellten Informationen berücksichtigen weder deine persönlichen Anlageziele noch deine finanzielle Situation oder Risikobereitschaft. Sie ersetzen keine individuelle Anlage-, Steuer- oder Rechtsberatung durch entsprechend zugelassene Fachpersonen.</p>
+<p>Tradingchart erbringt keine regulierten Wertpapierdienstleistungen im Sinne des Wertpapierhandelsgesetzes (WpHG), des Wertpapierinstitutsgesetzes (WpIG), des Kreditwesengesetzes (KWG) oder der MiFID-II-Richtlinie und veröffentlicht keine Finanzanalysen im Sinne der Marktmissbrauchsverordnung (MAR). Die dargestellten Informationen berücksichtigen weder deine persönlichen Anlageziele noch deine finanzielle Situation oder Risikobereitschaft. Sie ersetzen keine individuelle Anlage-, Steuer- oder Rechtsberatung durch entsprechend zugelassene Fachpersonen.</p>
 
 <h2>2. Wesentliche Risiken des Handels</h2>
 <ul>
@@ -226,7 +226,7 @@ export function renderRisikohinweisPage(env: Record<string, string | undefined> 
 <p>Kurse, Orderbücher, Trades, Fundamentaldaten, Insider-/SEC-Meldungen, Makro-Daten und Heatmaps werden von externen Drittanbietern bezogen (u. a. Binance, Hyperliquid, Bybit, Kraken, Deriv, Yahoo Finance, Alpaca, TradingView, SEC, Polymarket). Diese Daten können zeitverzögert, unvollständig, fehlerhaft, uneinheitlich oder vorübergehend nicht verfügbar sein. Dasselbe gilt für darauf aufbauende Berechnungen (z. B. prozentuale Veränderung seit US-Börsenclose, Volumenprofile, technische Indikatoren oder Alarme). Vor jeder realen Transaktion sind Kurse und Konditionen stets direkt beim eigenen Broker bzw. der jeweiligen Börse zu prüfen.</p>
 
 <h2>5. Keine Verwahrung &amp; keine Orderausführung</h2>
-<p>AffenTerminal verwahrt weder Gelder noch Wertpapiere oder Kryptowerte und führt keine regulierten Orders im eigenen Namen aus. Etwaige Handels- oder Kontoverträge kommen ausschließlich mit den vom Nutzer selbst gewählten Drittanbietern zustande.</p>
+<p>Tradingchart verwahrt weder Gelder noch Wertpapiere oder Kryptowerte und führt keine regulierten Orders im eigenen Namen aus. Etwaige Handels- oder Kontoverträge kommen ausschließlich mit den vom Nutzer selbst gewählten Drittanbietern zustande.</p>
 
 <h2>6. Eigenverantwortung &amp; Haftungsbeschränkung</h2>
 <p>Jede Anlage- und Handelsentscheidung triffst du ausschließlich eigenverantwortlich und auf eigenes Risiko. Wir haften unbeschränkt für Schäden aus der Verletzung des Lebens, des Körpers oder der Gesundheit sowie bei Vorsatz und grober Fahrlässigkeit. Bei leicht fahrlässiger Verletzung wesentlicher Vertragspflichten (Kardinalpflichten) ist die Haftung auf den vertragstypischen, vorhersehbaren Schaden begrenzt. Im Übrigen ist eine Haftung für leichte Fahrlässigkeit — insbesondere für entgangenen Gewinn, Handelsverluste oder Datenunterbrechungen Dritter — ausgeschlossen, soweit gesetzlich zulässig.</p>`;
@@ -237,7 +237,7 @@ export function renderRisikohinweisPage(env: Record<string, string | undefined> 
 export function renderDatenschutzPage(env: Record<string, string | undefined> = process.env): string {
   const op = readLegalOperator(env);
   const body = `<h1>Datenschutzerklärung</h1>
-<p>Diese Datenschutzerklärung informiert dich gemäß Art. 13 und 14 der Datenschutz-Grundverordnung (DSGVO) darüber, welche personenbezogenen Daten bei der Nutzung von AffenTerminal verarbeitet werden.</p>
+<p>Diese Datenschutzerklärung informiert dich gemäß Art. 13 und 14 der Datenschutz-Grundverordnung (DSGVO) darüber, welche personenbezogenen Daten bei der Nutzung von Tradingchart verarbeitet werden.</p>
 
 <h2>1. Verantwortlicher</h2>
 ${renderOperatorBlock(op)}
@@ -247,7 +247,7 @@ ${renderContactBlock(op)}
 <p>Diese Web-Anwendung wird über <strong>Microsoft Azure Container Apps</strong> (Rechenzentrumsregion <em>Germany West Central</em>, Frankfurt am Main, Deutschland) betrieben. Beim Aufruf der Seiten werden technisch erforderliche Verbindungsdaten (u. a. IP-Adresse, Zeitpunkt des Zugriffs, aufgerufener Pfad, HTTP-Statuscode, Browser-Typ) kurzzeitig in Server- und Plattformprotokollen verarbeitet, um den sicheren und stabilen Betrieb sowie die Abwehr von Missbrauch sicherzustellen. Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse an der technischen Sicherheit und Verfügbarkeit).</p>
 
 <h2>3. Benutzerkonten &amp; technisch notwendige Cookies</h2>
-<p>AffenTerminal kann ohne Registrierung genutzt werden. Bei Nutzung eines persönlichen Kontos verwenden wir ausschließlich technisch notwendige Cookies (§ 25 Abs. 2 Nr. 2 TDDDG), um deine Anmeldesitzung und dein aktives Workspace-Profil bereitzustellen (<code>affentrader-account-session</code>, <code>affentrader-workspace-profile</code>). Es werden keine Werbe-, Tracking- oder Analyse-Cookies von Drittanbietern eingesetzt.</p>
+<p>Tradingchart kann ohne Registrierung genutzt werden. Bei Nutzung eines persönlichen Kontos verwenden wir ausschließlich technisch notwendige Cookies (§ 25 Abs. 2 Nr. 2 TDDDG), um deine Anmeldesitzung und dein aktives Workspace-Profil bereitzustellen (<code>affentrader-account-session</code>, <code>affentrader-workspace-profile</code>). Es werden keine Werbe-, Tracking- oder Analyse-Cookies von Drittanbietern eingesetzt.</p>
 <ul>
   <li><strong>Nutzung ohne Konto:</strong> Deine Einstellungen bleiben rein lokal in deinem Browser gespeichert; es werden keine Kontodaten auf dem Server angelegt.</li>
   <li><strong>Persönliches Konto (optional):</strong> Wenn du ein Konto erstellst, verarbeiten wir deine E-Mail-Adresse, ein sicher gehashtes Passwort (scrypt) sowie deine gespeicherten Workspace-Einstellungen zur geräteübergreifenden Synchronisierung (Art. 6 Abs. 1 lit. b DSGVO).</li>
