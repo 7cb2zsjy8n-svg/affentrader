@@ -22,7 +22,7 @@ try {
   if (password.length < 12 || Buffer.byteLength(password) > 512) throw new Error("Bitte 12 bis 512 Zeichen verwenden (maximal 512 UTF-8-Bytes).");
   const salt = randomBytes(16).toString("hex"), secret = randomBytes(32).toString("hex");
   const hash = `${salt}:${scryptSync(password, salt, 64).toString("hex")}`;
-  await writeFile(".netlify-private.env", `AFFENTRADER_SITE_PASSWORD_HASH=${hash}\nAFFENTRADER_SITE_SESSION_SECRET=${secret}\nAFFENTRADER_STORAGE=netlify-blobs\n`, { mode: 0o600, flag: "wx" });
+  await writeFile(".netlify-private.env", `AFFENTRADER_REQUIRE_SITE_PASSWORD=1\nAFFENTRADER_SITE_PASSWORD_HASH=${hash}\nAFFENTRADER_SITE_SESSION_SECRET=${secret}\nAFFENTRADER_STORAGE=netlify-blobs\n`, { mode: 0o600, flag: "wx" });
   const key = createHmac("sha256", secret).update("affentrader:server-access:v1").digest("hex").slice(0, 48);
   await writeFile(".netlify-server-key.txt", `${key}\n`, { mode: 0o600, flag: "wx" });
   console.log("Netlify-Konfiguration in .netlify-private.env erstellt. Nicht hochladen oder weitergeben.");
