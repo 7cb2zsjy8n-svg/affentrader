@@ -1,17 +1,18 @@
 import { OPTIONS_FLOW_SYMBOL_LIMIT, summarizeOptionsFlow, type OptionsFlowSummary } from "@/lib/market/optionsFlow";
-import { validAlpacaCredentials } from "@/lib/market/alpaca";
+import type { AlpacaCredentials } from "@/lib/market/alpaca";
 import { IEX_TICKER } from "@/lib/symbolId";
+import { resolveAlpacaCredentials, serverAlpacaCredentials } from "./alpaca";
 import { HttpError } from "./security";
 
-export async function optionsFlowRequest(input: unknown, signal: AbortSignal, fetcher = fetch, now = Date.now()) {
+export async function optionsFlowRequest(input: unknown, signal: AbortSignal, fetcher = fetch, now = Date.now(), server: AlpacaCredentials | null = serverAlpacaCredentials()) {
   const request = input as { tickers?: unknown; credentials?: unknown } | null;
-  if (!request || !validAlpacaCredentials(request.credentials) || !Array.isArray(request.tickers) ||
+  const credentials = request ? resolveAlpacaCredentials(request.credentials, server) : null;
+  if (!request || !credentials || !Array.isArray(request.tickers) ||
     request.tickers.length < 1 || request.tickers.length > OPTIONS_FLOW_SYMBOL_LIMIT ||
     !request.tickers.every(ticker => typeof ticker === "string" && IEX_TICKER.test(ticker))) {
     throw new HttpError(400, "Gültige Alpaca-Verbindung und bis zu acht US-Ticker erforderlich.");
   }
   const tickers = [...new Set<string>(request.tickers)];
-  const credentials = request.credentials;
   const result: Record<string, OptionsFlowSummary> = {};
   const unavailable: Record<string, string> = {};
   const deadline = AbortSignal.any([signal, AbortSignal.timeout(13_000)]);

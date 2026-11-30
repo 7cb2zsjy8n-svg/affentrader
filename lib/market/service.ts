@@ -55,7 +55,7 @@ import {
 import { useChartStore } from "@/stores/useChartStore";
 import { useAlpacaStore } from "@/stores/useAlpacaStore";
 import { alpacaCredentials } from "@/stores/useAlpacaStore";
-import { IexStream, iexHistoryPlan, loadIexBars } from "./alpacaClient";
+import { IexPoller, IexStream, iexHistoryPlan, loadIexBars, type IexStreamHost } from "./alpacaClient";
 import { IexCandles, mergeIexSeries } from "./iexCandles";
 import type { IexBar, IexTrade } from "./alpaca";
 type BarListener = (bar: OHLCV) => void;
@@ -127,7 +127,7 @@ class RecentTrades {
 
 export class MarketService {
   private bybitFeeds = new Map<BybitCategory, () => void>();
-  private iexStream: IexStream | null = null;
+  private iexStream: IexStream | IexPoller | null = null;
   private iexEpoch = -1;
   private iexConnection = 0;
   private iexBases = new Map<string, IexCandles>();
@@ -842,7 +842,7 @@ export class MarketService {
   private startIex(epoch: number) {
     const symbols = this.iexSymbols();
     if (!symbols.length || this.iexStream || !useAlpacaStore.getState().enabled || this.mode !== "auto") return;
-    this.iexStream = new IexStream({ credentials: alpacaCredentials,
+    const host: IexStreamHost = { credentials: alpacaCredentials,
       trade: trade => { if (epoch === this.generation) this.acceptIexTrade(trade); },
       bar: bar => { if (epoch === this.generation) this.acceptIexBar(bar); },
       subscription: (symbols, omitted) => { if (epoch === this.generation) useAlpacaStore.setState({ symbols, omitted }); },
@@ -857,12 +857,21 @@ export class MarketService {
         }
       },
       gap: () => { if (epoch === this.generation) this.invalidateIex(); },
-    });
+    };
+    // Deployment keys stay on the server, so that connection polls snapshots instead of opening Alpaca's socket.
+    this.iexStream = useAlpacaStore.getState().source === "server" ? new IexPoller(host) : new IexStream(host);
     this.iexStream.setSymbols(symbols); this.iexStream.start();
   }
   private acceptIexTrade(trade: IexTrade) {
     const previous = useChartStore.getState().quotes[trade.symbol];
     if (previous && trade.time < previous.time) return;
+    if (trade.session) {
+      // Polling snapshots carry the previous IEX daily close and the current IEX daily range (IEX-only, no volume).
+      const { previousClose, high, low } = trade.session;
+      this.quote(trade.symbol, trade.price, previousClose, high, low, 0, false,
+        basicMetrics(trade.symbol, null, null, high, low, "session"), { basis: "trade", time: trade.time });
+      return;
+    }
     const open = previous ? previous.price - previous.change : trade.price;
     const high = Math.max(previous?.high ?? trade.price, trade.price), low = Math.min(previous?.low ?? trade.price, trade.price);
     this.quote(trade.symbol, trade.price, open, high, low, 0, false,

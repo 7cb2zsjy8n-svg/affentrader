@@ -95,6 +95,17 @@ Features that store data on, or send requests from, the server (server-side aler
 
 If you expose the app beyond your own machine, put it behind HTTPS and an authenticating proxy: reading shared scripts and the sync endpoint are protected only by unguessable keys, not by user accounts.
 
+### Alpaca keys on the server (US stocks)
+
+For US stocks and ETFs without Yahoo, create a free [Alpaca](https://alpaca.markets) account and set its API key once on the server. Copy `.env.example` to `.env.local` (local runs) or add both variables in Netlify's environment settings with Functions scope:
+
+```
+ALPACA_API_KEY_ID=...
+ALPACA_API_SECRET_KEY=...
+```
+
+Restart the server afterwards. Every tab then connects `IEX:` and `SIP:` charts automatically after each reload, without the key dialog. The keys stay on the server; the browser polls IEX snapshots through `/api/alpaca` every 5 seconds. Anyone who can open the app uses these keys, so protect public deployments with the site password. Details: [server keys](docs/alpaca-iex.md#server-keys).
+
 ## Beyond the original charting core
 
 - **Put &amp; Call Walls, Dealer GEX &amp; Options Suite (Zero API Key):** Live **Put Wall**, **Call Wall**, **Gamma Flip (Zero Gamma)**, **Max Pain**, **Expected Move (±1σ)**, **25Δ Volatility Skew**, **Unusual Activity** and a full **Black-Scholes Greeks Chain (Δ/Γ/Θ)** for US equities/ETFs/indices (Yahoo Finance + Nasdaq fallback) and crypto (`BTC`, `ETH`, `SOL` via Deribit Public) — rendered directly on the chart via the **Walls** toolbar toggle and in the full Optionsflow dashboard. Automatically maps US underlying options walls onto tokenized equities, indices and commodities across **Hyperliquid** (`HL:xyz:NVDA`, `HL:xyz:XYZ100 → NDX`, `HL:xyz:GOLD → GLD` scaled), **Bybit**, **Binance** and **Kraken**.

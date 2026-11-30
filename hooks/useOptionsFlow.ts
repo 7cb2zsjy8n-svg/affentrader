@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { alpacaCredentials, useAlpacaStore } from "@/stores/useAlpacaStore";
+import { alpacaRequestAuth, useAlpacaStore } from "@/stores/useAlpacaStore";
 import { OPTIONS_FLOW_REFRESH_MS, OPTIONS_FLOW_SYMBOL_LIMIT, type OptionsFlowSummary } from "@/lib/market/optionsFlow";
 
 interface Sample {
@@ -43,7 +43,7 @@ export function useOptionsFlow(tickers: readonly string[]) {
       if (!missing.length) { publish(); return; }
       const controller = new AbortController();
       pending = controller;
-      const credentials = alpacaCredentials();
+      const auth = alpacaRequestAuth();
       try {
         for (let offset = 0; offset < missing.length && !controller.signal.aborted; offset += OPTIONS_FLOW_SYMBOL_LIMIT) {
           const batch = missing.slice(offset, offset + OPTIONS_FLOW_SYMBOL_LIMIT);
@@ -51,7 +51,7 @@ export function useOptionsFlow(tickers: readonly string[]) {
           try {
             const response = await fetch("/api/options-flow", {
               method: "POST", headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ tickers: batch, credentials }), signal: controller.signal,
+              body: JSON.stringify({ tickers: batch, ...auth }), signal: controller.signal,
             });
             if (response.ok) data = await response.json();
           } catch { /* A later refresh can retry this batch. */ }
