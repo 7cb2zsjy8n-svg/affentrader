@@ -128,6 +128,8 @@ class RecentTrades {
 export class MarketService {
   private bybitFeeds = new Map<BybitCategory, () => void>();
   private iexStream: IexStream | IexPoller | null = null;
+  /** Symbols whose switch to the server's Nasdaq fallback was already announced. */
+  private nasdaqNotified = new Set<string>();
   private iexEpoch = -1;
   private iexConnection = 0;
   private iexBases = new Map<string, IexCandles>();
@@ -1830,7 +1832,12 @@ export class MarketService {
               type: loaded.meta.type,
               timezone: loaded.meta.timezone,
               delayed: loaded.meta.type !== "forex" && loaded.meta.type !== "future",
+              ...(loaded.meta.source ? { source: loaded.meta.source } : {}),
             });
+          if (!end && loaded.meta?.source === "nasdaq" && !this.nasdaqNotified.has(symbol)) {
+            this.nasdaqNotified.add(symbol);
+            useChartStore.getState().toast(`${tickerOf(symbol)}: Nasdaq fallback`, "Yahoo Finance is unavailable. This chart uses unadjusted Nasdaq data until Yahoo responds again.");
+          } else if (loaded.meta && !loaded.meta.source) this.nasdaqNotified.delete(symbol);
           if (!end)
             useChartStore.getState().set({
               marketEvents: { ...useChartStore.getState().marketEvents, [symbol]: loaded.events },

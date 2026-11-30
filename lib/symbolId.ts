@@ -96,6 +96,8 @@ export interface SymbolInfo {
   delayed: boolean;
   /** IANA zone of the exchange, when known. */
   timezone?: string;
+  /** Yahoo symbols currently served by the server's keyless Nasdaq fallback. */
+  source?: "nasdaq";
 }
 
 const registry = new Map<string, SymbolInfo>();

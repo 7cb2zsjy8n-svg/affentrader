@@ -501,7 +501,7 @@ function Workspace({ deployment, initialSidebar }: WorkspaceProps) {
         <span className="status-divider">/</span>
         <span>{describeSymbol(symbol).venue.toUpperCase()}</span>
         <span className="status-divider">/</span>
-        <span>{symbol.startsWith("SIP:") ? "DELAYED SIP HISTORY · RAW" : symbol.startsWith("IEX:") ? "IEX ONLY · RAW" : describeSymbol(symbol).crypto ? "SPOT" : describeSymbol(symbol).delayed ? "DELAYED" : describeSymbol(symbol).streams ? "PERP · LIVE" : "LIVE"}</span>
+        <span>{symbol.startsWith("SIP:") ? "DELAYED SIP HISTORY · RAW" : symbol.startsWith("IEX:") ? "IEX ONLY · RAW" : describeSymbol(symbol).feed.startsWith("Nasdaq") ? "NASDAQ FALLBACK · UNADJUSTED" : describeSymbol(symbol).crypto ? "SPOT" : describeSymbol(symbol).delayed ? "DELAYED" : describeSymbol(symbol).streams ? "PERP · LIVE" : "LIVE"}</span>
         <span className="flex-1" />
         <span className="footer-attribution">
           Powered by{" "}

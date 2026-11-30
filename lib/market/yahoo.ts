@@ -47,6 +47,8 @@ export interface YahooMeta {
   /** Epoch ms of the latest regular-market trade. */
   time: number;
   gmtOffset: number;
+  /** Set when the server answered from its keyless Nasdaq fallback because Yahoo was unavailable. */
+  source?: "nasdaq";
 }
 
 export interface YahooEvents {
@@ -169,6 +171,8 @@ export interface YahooQuote {
   low: number;
   /** Epoch ms of the last close in the series. */
   time: number;
+  /** Set when the server answered from its keyless Nasdaq fallback because Yahoo was unavailable. */
+  source?: "nasdaq";
 }
 
 /** Parse the multi-symbol `spark` response into quote snapshots. */

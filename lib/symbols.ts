@@ -256,10 +256,10 @@ export function describeSymbol(symbol: string): SymbolDescription {
       venue: info?.exchange || "Yahoo Finance",
       quote: info?.currency ?? "",
       watermark: asset.base,
-      caption: info ? `${info.type.toUpperCase()} · ${info.exchange}` : "YAHOO FINANCE",
+      caption: info ? `${info.type.toUpperCase()} · ${info.exchange}${info.source === "nasdaq" ? " · NASDAQ FALLBACK" : ""}` : "YAHOO FINANCE",
       delayed: info?.delayed ?? true,
       crypto: false,
-      feed: "Yahoo Finance",
+      feed: info?.source === "nasdaq" ? "Nasdaq (Yahoo fallback)" : "Yahoo Finance",
       streams: false,
     };
   }
