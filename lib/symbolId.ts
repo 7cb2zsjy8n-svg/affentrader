@@ -2,15 +2,20 @@
  * Symbol identifiers. Binance spot pairs are plain (`BTCUSDT`). Everything
  * else carries a provider prefix: `YF:AAPL`, `YF:EURUSD=X`, `YF:^GSPC`
  * (Yahoo Finance tickers: stocks, ETFs, indices, forex) and `HL:BTC`,
- * `HL:xyz:TSLA` (Hyperliquid perpetuals, including builder-deployed markets).
+ * `HL:xyz:TSLA` (Hyperliquid perpetuals, including builder-deployed markets) and `DRV:frxXAUUSD`, `DRV:OTC_SPC`
+ * (Deriv forex, spot metals and OTC indices).
  */
-export type Provider = "binance" | "yahoo" | "hyperliquid" | "alpaca" | "kraken" | "bybit";
+export type Provider = "binance" | "yahoo" | "hyperliquid" | "alpaca" | "kraken" | "bybit" | "deriv";
 export type BybitCategory = "spot" | "linear";
 const BYBIT_PREFIX = "BYBIT:";
 export const KRAKEN_PREFIX = "KRK:";
 export const KRAKEN_PAIR = /^[A-Z0-9]{1,16}\/[A-Z0-9]{1,16}$/;
 export const IEX_PREFIX = "IEX:";
 export const SIP_PREFIX = "SIP:";
+export const DERIV_PREFIX = "DRV:";
+/** Deriv forex/metal (`frxEURUSD`) and OTC index (`OTC_SPC`) tickers. Synthetic indices are not accepted. */
+export const DERIV_TICKER = /^(?:frx[A-Z]{6}|OTC_[A-Z0-9]{2,8})$/;
+export function derivSymbol(ticker: string): string { return `${DERIV_PREFIX}${ticker.trim()}`; }
 export const IEX_TICKER = /^[A-Z][A-Z0-9.\-]{0,14}$/;
 export function iexSymbol(ticker: string): string { return `${IEX_PREFIX}${ticker.trim().toUpperCase()}`; }
 export function sipSymbol(ticker: string): string { return `${SIP_PREFIX}${ticker.trim().toUpperCase()}`; }
@@ -35,6 +40,7 @@ const HL_COIN = /^(?:[a-z0-9]{2,12}:)?[A-Za-z0-9_-]{1,24}$/;
 
 export function providerOf(symbol: string): Provider {
   if (symbol.startsWith(BYBIT_PREFIX)) return "bybit";
+  if (symbol.startsWith(DERIV_PREFIX)) return "deriv";
   if (symbol.startsWith(KRAKEN_PREFIX)) return "kraken";
   if (symbol.startsWith(IEX_PREFIX) || symbol.startsWith(SIP_PREFIX)) return "alpaca";
   if (symbol.startsWith(YAHOO_PREFIX)) return "yahoo";
@@ -45,6 +51,7 @@ export function providerOf(symbol: string): Provider {
 export function tickerOf(symbol: string): string {
   if (symbol.startsWith(BYBIT_PREFIX)) return symbol.slice(symbol.lastIndexOf(":") + 1);
   if (symbol.startsWith(KRAKEN_PREFIX)) return symbol.slice(KRAKEN_PREFIX.length);
+  if (symbol.startsWith(DERIV_PREFIX)) return symbol.slice(DERIV_PREFIX.length);
   if (symbol.startsWith(IEX_PREFIX) || symbol.startsWith(SIP_PREFIX)) return symbol.slice(4);
   if (symbol.startsWith(YAHOO_PREFIX)) return symbol.slice(YAHOO_PREFIX.length);
   if (symbol.startsWith(HYPERLIQUID_PREFIX)) return symbol.slice(HYPERLIQUID_PREFIX.length);
@@ -77,6 +84,7 @@ export function isYahooTicker(ticker: string): boolean {
 export function isSymbolId(value: unknown): value is string {
   if (typeof value !== "string") return false;
   if (value.startsWith(BYBIT_PREFIX)) return bybitMarket(value) !== null;
+  if (value.startsWith(DERIV_PREFIX)) return DERIV_TICKER.test(value.slice(DERIV_PREFIX.length));
   if (value.startsWith(IEX_PREFIX) || value.startsWith(SIP_PREFIX)) return IEX_TICKER.test(value.slice(4));
   if (value.startsWith(YAHOO_PREFIX)) return YAHOO_TICKER.test(value.slice(YAHOO_PREFIX.length));
   if (value.startsWith(HYPERLIQUID_PREFIX)) return HL_COIN.test(value.slice(HYPERLIQUID_PREFIX.length));
@@ -138,6 +146,7 @@ export function displayTicker(symbol: string): string {
     case "bybit": return tickerOf(symbol);
     case "kraken":
     case "alpaca": return tickerOf(symbol);
+    case "deriv": return tickerOf(symbol).replace(/^frx/, "").replace(/^OTC_/, "");
     case "yahoo":
       return tickerOf(symbol).replace(/=X$/, "").replace(/=F$/, "");
     case "hyperliquid":

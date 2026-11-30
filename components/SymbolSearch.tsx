@@ -15,7 +15,8 @@ import {
   TYPE_FOR_TAB,
   type MarketTab,
 } from "@/lib/markets";
-import { bybitSymbol, displayTicker, isYahooTicker, registerSymbolInfo, symbolInfo, spotQuoteCurrency, tickerOf, yahooSymbol, iexSymbol, sipSymbol, IEX_TICKER } from "@/lib/symbolId";
+import { bybitSymbol, derivSymbol, displayTicker, isYahooTicker, registerSymbolInfo, symbolInfo, spotQuoteCurrency, tickerOf, yahooSymbol, iexSymbol, sipSymbol, IEX_TICKER } from "@/lib/symbolId";
+import { DERIV_INSTRUMENTS } from "@/lib/market/deriv";
 import { useAlpacaStore } from "@/stores/useAlpacaStore";
 import { hyperliquidCatalog } from "@/hooks/useHyperliquidCatalog";
 import type { HyperliquidAsset } from "@/lib/market/hyperliquid";
@@ -192,6 +193,11 @@ function SymbolSearchModal({ target }: { target: "chart" | "watchlist" }) {
       price: ticker.price, turnover: ticker.turnover, realTime: true,
     })), [bybit, category, dex, market]);
 
+  const derivRows = useMemo<Row[]>(() => (market === "all" || market === "forex" || market === "index"
+    ? DERIV_INSTRUMENTS.filter(item => market === "all" || (market === "index" ? item.kind === "index" : item.kind !== "index")).map(item => ({
+      symbol: derivSymbol(item.ticker), base: displayTicker(derivSymbol(item.ticker)), name: item.name, venue: "Deriv · OTC",
+      quote: item.currency, type: item.kind === "index" ? "index" : "forex", realTime: true,
+    })) : []), [market]);
   const listings = useMemo<Row[]>(() => {
     if (market === "crypto" || market === "perps") return [];
     const listings = market === "all" ? Object.entries(POPULAR).flatMap(([kind, rows]) =>
@@ -222,14 +228,14 @@ function SymbolSearchModal({ target }: { target: "chart" | "watchlist" }) {
     } : null
   ), [alpaca, market, debounced, equitySymbol, equityVenue]);
   const results = useMemo(() => rankedSearchRows(
-    market === "all" ? [...crypto, ...krakenRows, ...perpRows, ...bybitRows, ...listings, ...equityRows] :
+    market === "all" ? [...crypto, ...krakenRows, ...perpRows, ...bybitRows, ...listings, ...equityRows, ...derivRows] :
     market === "crypto" ? [...crypto, ...krakenRows, ...bybitRows] :
     market === "perps" ? [...perpRows, ...bybitRows] :
-    alpaca(market) ? [...(direct ? [direct] : []), ...equityRows] : listings,
+    alpaca(market) ? [...(direct ? [direct] : []), ...equityRows] : [...listings, ...derivRows],
     query.trim(),
     150,
     searchPreferences,
-  ), [market, crypto, krakenRows, perpRows, bybitRows, listings, equityRows, alpaca, direct, query, searchPreferences]);
+  ), [market, crypto, krakenRows, perpRows, bybitRows, listings, equityRows, derivRows, alpaca, direct, query, searchPreferences]);
 
   useEffect(() => {
     setActiveIndex(0);

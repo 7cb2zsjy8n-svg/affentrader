@@ -99,6 +99,7 @@ export function validateRule(input: unknown): AlertRule {
   if (!everySymbol.every((s) => typeof s === "string" && isSymbolId(s)))
     fail("Invalid symbol.");
   if (everySymbol.some(symbol => typeof symbol === "string" && providerOf(symbol) === "alpaca")) fail("IEX credentials are session-only. Use browser alerts while this tab is connected; server alerts cannot use this feed.");
+  if (everySymbol.some(symbol => typeof symbol === "string" && providerOf(symbol) === "deriv")) fail("Deriv markets stream to the browser only. Use browser alerts while this tab is open; server alerts cannot use this feed.");
   if (r.webhook) {
     if (typeof r.webhook.url !== "string") fail("Invalid webhook.");
     parseWebhookUrl(r.webhook.url);
@@ -342,6 +343,7 @@ export function exchangeSource(fetcher: typeof fetch = fetch): MarketSource {
   const loadBars = async (symbol: string, timeframe: string, count: number): Promise<OHLCV[]> => {
     switch (providerOf(symbol)) {
       case "alpaca": throw new Error("Alpaca IEX requires credentials in an open browser tab; server alerts cannot access this session feed.");
+      case "deriv": throw new Error("Deriv markets stream to the browser only; server alerts cannot access this feed.");
       case "bybit": return loadKlines(bybitServerPager(fetcher), { symbol, timeframe, count }, BYBIT_NATIVES);
       case "kraken": return (await loadKrakenClosedBars(tickerOf(symbol), timeframe, fetcher)).slice(-count);
       case "hyperliquid":

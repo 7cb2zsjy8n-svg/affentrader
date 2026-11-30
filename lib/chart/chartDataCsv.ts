@@ -8,6 +8,7 @@ const providers: Record<Provider, string> = {
   yahoo: "Yahoo Finance",
   alpaca: "Alpaca IEX",
   bybit: "Bybit",
+  deriv: "Deriv",
 };
 
 export type ChartDataExportFormat = "csv" | "json";

@@ -56,6 +56,8 @@ import { useChartStore } from "@/stores/useChartStore";
 import { useAlpacaStore } from "@/stores/useAlpacaStore";
 import { alpacaCredentials } from "@/stores/useAlpacaStore";
 import { IexPoller, IexStream, iexHistoryPlan, loadIexBars, type IexStreamHost } from "./alpacaClient";
+import { DerivClient, derivInstrument, derivPlan, loadDerivBars, parseDerivCandle } from "./deriv";
+import { aggregateBars } from "./aggregation";
 import { IexCandles, mergeIexSeries } from "./iexCandles";
 import type { IexBar, IexTrade } from "./alpaca";
 type BarListener = (bar: OHLCV) => void;
@@ -128,6 +130,15 @@ class RecentTrades {
 export class MarketService {
   private bybitFeeds = new Map<BybitCategory, () => void>();
   private iexStream: IexStream | IexPoller | null = null;
+  private deriv: DerivClient | null = null;
+  private derivConnection = 0;
+  private derivQuoteSubs = new Map<string, () => void>();
+  private derivChartSubs = new Map<string, () => void>();
+  /** Native candles per `symbol:granularity`, seeded from history and updated by the stream. */
+  private derivNative = new Map<string, Map<number, OHLCV>>();
+  private derivReady = new Set<string>();
+  private derivClosed = new Map<string, number>();
+  private derivDay = new Map<string, { day: OHLCV; previousClose: number | null }>();
   private iexEpoch = -1;
   private iexConnection = 0;
   private iexBases = new Map<string, IexCandles>();
@@ -505,6 +516,7 @@ export class MarketService {
             kraken: !sameFor("kraken"),
             alpaca: !sameFor("alpaca"),
             bybit: !sameFor("bybit"),
+            deriv: !sameFor("deriv"),
           });
         }
       }
@@ -644,10 +656,12 @@ export class MarketService {
       this.startKraken(epoch);
       this.startIex(epoch);
       this.startBybit(epoch);
+      this.syncDerivQuotes(epoch);
     }
   }
   stop() {
     this.stopBybit();
+    this.stopDeriv();
     this.krakenConnection++;
     this.krakenLiveFrom.clear();
     this.krakenGaps.clear();
@@ -731,7 +745,8 @@ export class MarketService {
     kraken?: boolean;
     alpaca?: boolean;
     bybit?: boolean;
-  } = { binance: true, yahoo: true, hyperliquid: true, kraken: true, alpaca: true, bybit: true }) {
+    deriv?: boolean;
+  } = { binance: true, yahoo: true, hyperliquid: true, kraken: true, alpaca: true, bybit: true, deriv: true }) {
     if (changed.binance) {
       if (this.socket) {
         this.socket.onclose = null;
@@ -771,6 +786,7 @@ export class MarketService {
       if (this.iexStream) this.iexStream.setSymbols(this.iexSymbols());
       else this.startIex(this.generation);
     }
+    if (changed.deriv) this.syncDerivQuotes(this.generation);
   }
   private stopBybit() {
     for (const stop of this.bybitFeeds.values()) stop();
@@ -926,6 +942,140 @@ export class MarketService {
     })();
     this.pending.set(requestKey, task);
     try { return await task; } finally { if (this.pending.get(requestKey) === task) this.pending.delete(requestKey); }
+  }
+  private derivClient(epoch: number): DerivClient {
+    if (!this.deriv) {
+      const connection = ++this.derivConnection;
+      const current = () => epoch === this.generation && connection === this.derivConnection;
+      this.deriv = new DerivClient({
+        status: status => {
+          if (!current()) return;
+          const state = useChartStore.getState();
+          if (providerOf(state.symbol) === "deriv" && state.feedStatus !== status) state.set({ feedStatus: status });
+        },
+        // Candles missed while disconnected cannot be repaired from the stream; charts reload their history.
+        reconnected: () => { if (current()) this.invalidateDeriv(); },
+      });
+    }
+    return this.deriv;
+  }
+  private derivSymbols() {
+    return [...new Set([...this.symbols, ...this.quoteSymbols])].filter(symbol => providerOf(symbol) === "deriv" && derivInstrument(tickerOf(symbol))).slice(0, 100);
+  }
+  private registerDeriv(symbol: string) {
+    const instrument = derivInstrument(tickerOf(symbol));
+    if (!instrument || symbolInfo(symbol)) return;
+    registerSymbolInfo({ symbol, name: instrument.name, exchange: "Deriv", currency: instrument.currency, type: instrument.kind === "index" ? "index" : "forex", delayed: false, timezone: "Etc/UTC" });
+  }
+  /** One daily-candle subscription per watched Deriv symbol supplies price, previous close and the UTC day's range. */
+  private syncDerivQuotes(epoch: number) {
+    const wanted = new Set(this.mode === "auto" ? this.derivSymbols() : []);
+    for (const [symbol, stop] of this.derivQuoteSubs) if (!wanted.has(symbol)) { stop(); this.derivQuoteSubs.delete(symbol); this.derivDay.delete(symbol); }
+    if (!wanted.size) return;
+    const client = this.derivClient(epoch);
+    for (const symbol of wanted) {
+      this.registerDeriv(symbol);
+      if (this.derivQuoteSubs.has(symbol)) continue;
+      this.derivQuoteSubs.set(symbol, client.subscribe({ ticks_history: tickerOf(symbol), style: "candles", granularity: 86_400, count: 2, end: "latest" },
+        message => { if (epoch === this.generation) this.acceptDerivDaily(symbol, message); }));
+    }
+  }
+  private acceptDerivDaily(symbol: string, message: Record<string, unknown>) {
+    const bars = Array.isArray(message.candles) ? message.candles.map(parseDerivCandle).filter((bar): bar is OHLCV => bar !== null) : [];
+    const streamed = parseDerivCandle(message.ohlc);
+    const previous = this.derivDay.get(symbol);
+    let state = previous;
+    if (bars.length) state = { day: bars.at(-1)!, previousClose: bars.length > 1 ? bars.at(-2)!.close : previous?.previousClose ?? null };
+    if (streamed) {
+      if (state && streamed.time > state.day.time) state = { day: streamed, previousClose: state.day.close };
+      else if (!state || streamed.time === state.day.time) state = { day: streamed, previousClose: state?.previousClose ?? null };
+    }
+    if (!state) return;
+    this.derivDay.set(symbol, state);
+    const { day, previousClose } = state;
+    const time = typeof (message.ohlc as { epoch?: unknown } | undefined)?.epoch === "number" ? (message.ohlc as { epoch: number }).epoch * 1000 : day.time;
+    this.quote(symbol, day.close, previousClose ?? day.open, day.high, day.low, 0, false,
+      basicMetrics(symbol, null, null, day.high, day.low, "session"), { basis: "mid", time });
+  }
+  private async derivHistory(symbol: string, timeframe: string, count: number, end?: number): Promise<OHLCV[]> {
+    const plan = derivPlan(timeframe);
+    if (!plan) throw new Error("Deriv charts support one-minute and longer intervals; second and tick histories are unavailable.");
+    const key = `${symbol}:${timeframe}`, requestKey = `deriv:${key}:${count}:${end ?? ""}`;
+    const cached = this.histories.get(key);
+    if (end === undefined && this.derivReady.has(key) && cached && cached.length >= count) return cached.slice(-count);
+    const prior = this.pending.get(requestKey); if (prior) return prior;
+    const epoch = this.generation;
+    this.registerDeriv(symbol);
+    const task = (async () => {
+      const client = this.derivClient(epoch), connection = this.derivConnection;
+      const result = await loadDerivBars(client, tickerOf(symbol), timeframe, count, end);
+      if (epoch !== this.generation || connection !== this.derivConnection) throw new Error("The Deriv connection changed during history loading.");
+      if (end !== undefined) return result.bars;
+      const nativeKey = `${symbol}:${plan.granularity}`, native = this.derivNative.get(nativeKey) ?? new Map<number, OHLCV>();
+      for (const bar of result.native) native.set(bar.time, bar);
+      this.derivNative.set(nativeKey, native);
+      const bars = result.bars;
+      this.histories.set(key, bars); this.historySources.set(key, false); this.derivReady.add(key);
+      const closed = bars.findLast(bar => nextBucket(timeframe, bar.time) <= Date.now());
+      if (closed) this.derivClosed.set(key, closed.time);
+      if (this.mode === "auto") this.ensureDerivChart(symbol, plan.granularity, epoch);
+      const state = useChartStore.getState();
+      state.set({ dataSources: { ...state.dataSources, [key]: "exchange" }, ...(state.symbol === symbol && state.timeframe === timeframe ? { candles: bars } : {}) });
+      return bars.slice(-count);
+    })();
+    this.pending.set(requestKey, task);
+    try { return await task; } finally { if (this.pending.get(requestKey) === task) this.pending.delete(requestKey); }
+  }
+  private ensureDerivChart(symbol: string, granularity: number, epoch: number) {
+    const key = `${symbol}:${granularity}`;
+    if (this.derivChartSubs.has(key)) return;
+    this.derivChartSubs.set(key, this.derivClient(epoch).subscribe({ ticks_history: tickerOf(symbol), style: "candles", granularity, count: 1, end: "latest" }, message => {
+      if (epoch !== this.generation) return;
+      const bars = Array.isArray(message.candles) ? message.candles.map(parseDerivCandle) : [parseDerivCandle(message.ohlc)];
+      for (const bar of bars) if (bar) this.acceptDerivCandle(symbol, granularity, bar);
+    }));
+  }
+  private acceptDerivCandle(symbol: string, granularity: number, bar: OHLCV) {
+    const nativeKey = `${symbol}:${granularity}`, native = this.derivNative.get(nativeKey) ?? new Map<number, OHLCV>();
+    native.set(bar.time, bar);
+    if (native.size > MAX_HISTORY_BARS) native.delete(Math.min(...native.keys()));
+    this.derivNative.set(nativeKey, native);
+    const epoch = this.generation;
+    let touched = false;
+    for (const key of this.derivReady) {
+      if (!key.startsWith(`${symbol}:`)) continue;
+      const timeframe = key.slice(symbol.length + 1), plan = derivPlan(timeframe);
+      if (!plan || plan.granularity !== granularity) continue;
+      const bucket = bucketStart(timeframe, bar.time);
+      const updated = plan.resample
+        ? aggregateBars([...native.values()].filter(value => bucketStart(timeframe, value.time) === bucket).sort((a, b) => a.time - b.time), timeframe)[0]
+        : { ...bar };
+      const previous = this.histories.get(key) ?? [], last = previous.at(-1);
+      if (!updated || last && updated.time < last.time) continue;
+      const bars = last?.time === updated.time ? [...previous.slice(0, -1), updated] : [...previous, updated].slice(-MAX_HISTORY_BARS);
+      this.histories.set(key, bars);
+      touched = true;
+      if (!this.publish("bar", this.barListeners.get(key), updated) || epoch !== this.generation) return;
+      // A bar is closed once a native candle starts in a later bucket.
+      const closed = bars.findLast(value => nextBucket(timeframe, value.time) <= bar.time);
+      if (closed && closed.time > (this.derivClosed.get(key) ?? -Infinity)) {
+        this.derivClosed.set(key, closed.time);
+        if (!this.publish("close", this.closeListeners, symbol, timeframe, closed, false)) return;
+      }
+      const state = useChartStore.getState();
+      if (state.symbol === symbol && state.timeframe === timeframe) state.set({ candles: bars });
+    }
+    if (touched && epoch === this.generation) this.publish("candle", this.candleListeners, symbol);
+  }
+  private invalidateDeriv() {
+    for (const key of this.pending.keys()) if (key.startsWith("deriv:")) this.pending.delete(key);
+    this.derivReady.clear(); this.derivNative.clear(); this.derivClosed.clear();
+    for (const symbol of this.symbols.filter(symbol => providerOf(symbol) === "deriv")) this.resetSource(symbol);
+  }
+  private stopDeriv() {
+    this.derivConnection++;
+    this.deriv?.close(); this.deriv = null;
+    this.derivQuoteSubs.clear(); this.derivChartSubs.clear(); this.derivNative.clear(); this.derivReady.clear(); this.derivClosed.clear(); this.derivDay.clear();
   }
   private refreshSipChart() {
     const { symbol, timeframe } = useChartStore.getState();
@@ -2272,6 +2422,7 @@ export class MarketService {
     const provider = providerOf(symbol);
     if (provider === "bybit") return loadBybitBars({ symbol, timeframe, count, end });
     if (provider === "alpaca") return (await loadIexBars(symbol, timeframe, count, end)).bars;
+    if (provider === "deriv") return (await loadDerivBars(this.derivClient(this.generation), tickerOf(symbol), timeframe, count, end)).bars;
     if (provider === "kraken") {
       const bars = await loadKrakenClosedBars(tickerOf(symbol), timeframe);
       return (end === undefined ? bars : bars.filter(bar => bar.time <= end)).slice(-count);
@@ -2313,6 +2464,7 @@ export class MarketService {
     this.pruneMobileCaches();
     if (this.mode !== "simulation" && providerOf(symbol) === "alpaca") return this.iexHistory(symbol, timeframe, count, end);
     count = Math.max(1, Math.min(MAX_HISTORY_BARS, Math.floor(count)));
+    if (this.mode !== "simulation" && providerOf(symbol) === "deriv") return this.derivHistory(symbol, timeframe, count, end);
     if (this.mode !== "simulation" && providerOf(symbol) === "kraken") {
       if (isTickInterval(timeframe)) {
         const key = `${symbol}:${timeframe}`;
@@ -2696,6 +2848,11 @@ export class MarketService {
       const bybit = bybitMarket(symbol);
       if (bybit) return { ticker: symbol, type: bybit.category === "spot" ? "crypto" : "futures", timezone: "Etc/UTC", currency: bybit.pair.endsWith("USDC") ? "USDC" : "USDT", session: "24x7" };
       if (providerOf(symbol) === "alpaca") return { ticker: symbol, type: "stock", timezone: "America/New_York", mintick: 0.01, pricescale: 100, currency: "USD", session: "regular" };
+      if (providerOf(symbol) === "deriv") {
+        const instrument = derivInstrument(tickerOf(symbol));
+        const mintick = 10 ** -(instrument?.decimals ?? 2);
+        return { ticker: symbol, type: instrument?.kind === "index" ? "index" : instrument?.kind === "metal" ? "commodity" : "forex", timezone: "Etc/UTC", mintick, pricescale: Math.round(1 / mintick), currency: instrument?.currency ?? "USD", session: "24x5" };
+      }
       if (providerOf(symbol) === "yahoo") {
         const info = symbolInfo(symbol);
         const price = useChartStore.getState().quotes[symbol]?.price ?? 100;

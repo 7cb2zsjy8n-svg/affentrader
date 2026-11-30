@@ -194,6 +194,24 @@ export function resolveAssetIconKey(symbol: string): AssetIconDescriptor {
     return { key: `crypto:${base}`, category: "crypto", code: base, monogram: base.slice(0, 3) };
   }
 
+  if (provider === "deriv") {
+    const ticker = tickerOf(trimmed);
+    if (ticker.startsWith("OTC_")) {
+      const code = ticker.slice(4);
+      // Deriv's OTC index codes mapped to the Yahoo index tickers the icon table already knows.
+      const yahoo = ({ SPC: "^GSPC", NDX: "^NDX", DJI: "^DJI", GDAXI: "^GDAXI", FTSE: "^FTSE", FCHI: "^FCHI", N225: "^N225", HSI: "^HSI", SX5E: "^STOXX50E", AEX: "^AEX", SSMI: "^SSMI", AS51: "^AXJO" } as Record<string, string>)[code];
+      const idx = (yahoo && INDEX_ALIAS[yahoo]) || INDEX_ALIAS[code];
+      return idx ? { key: `index:${idx.code}`, category: "index", code: idx.code, monogram: idx.monogram } : { key: `index:${code}`, category: "index", code, monogram: code.slice(0, 3) };
+    }
+    const pair = ticker.replace(/^frx/, "");
+    const metal = COMMODITY_ALIAS[pair];
+    if (metal) return { key: `commodity:${metal.code}`, category: "commodity", code: metal.code, monogram: metal.code === "GOLD" ? "AU" : metal.monogram };
+    if (/^X(PT|PD)USD$/.test(pair)) return { key: `commodity:${pair.slice(0, 3)}`, category: "commodity", code: pair.slice(0, 3), monogram: pair.slice(1, 3) };
+    const fx = matchForex(pair);
+    if (fx) return fx;
+    return { key: `forex:${pair}`, category: "forex", code: pair, monogram: pair.slice(0, 3) };
+  }
+
   if (provider === "yahoo" || provider === "alpaca") {
     const raw = tickerOf(trimmed).toUpperCase();
     if (COMMODITY_ALIAS[raw]) {

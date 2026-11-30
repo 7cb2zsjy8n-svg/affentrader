@@ -1,5 +1,6 @@
 import type { MarketSymbol, Timeframe } from "@/types/trading";
 import { intervalMs, PRESET_INTERVALS } from "@/lib/market/intervals";
+import { derivInstrument } from "@/lib/market/deriv";
 import { bybitMarket, displayTicker, providerOf, symbolInfo, spotQuoteCurrency, tickerOf } from "@/lib/symbolId";
 /** Intervals that are always aggregated for every symbol. */
 export const TIMEFRAMES: Timeframe[] = [...PRESET_INTERVALS];
@@ -157,7 +158,7 @@ export function getSymbol(symbol: string): MarketSymbol {
     return {
       symbol,
       base: ticker,
-      name: info?.name ?? ticker,
+      name: info?.name ?? (providerOf(symbol) === "deriv" ? derivInstrument(tickerOf(symbol))?.name : undefined) ?? ticker,
       category: "All",
       // Never used to synthesise prices for non-crypto markets.
       seedPrice: 1,
@@ -246,6 +247,22 @@ export function describeSymbol(symbol: string): SymbolDescription {
       crypto: false,
       feed: "Hyperliquid",
       streams: true,
+    };
+  }
+  if (providerOf(symbol) === "deriv") {
+    const instrument = derivInstrument(tickerOf(symbol));
+    const short = displayTicker(symbol);
+    return {
+      title: instrument?.name ?? short,
+      short,
+      venue: "Deriv",
+      quote: instrument?.currency ?? "",
+      watermark: short,
+      caption: `${instrument?.kind === "index" ? "INDEX" : instrument?.kind === "metal" ? "METAL" : "FOREX"} · DERIV · OTC`,
+      delayed: false,
+      crypto: false,
+      feed: "Deriv",
+      streams: false,
     };
   }
   if (providerOf(symbol) === "yahoo") {

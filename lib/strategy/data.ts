@@ -65,7 +65,7 @@ export function normalizeStrategyBars(rows: unknown): OHLCV[] {
 export const strategyCurrency = (market: StrategyMarket) =>
   market.currency ?? "USDT";
 export const strategyVenue = (market: StrategyMarket) =>
-  market.provider === "alpaca" ? "Alpaca · IEX only" : market.provider === "yahoo"
+  market.provider === "alpaca" ? "Alpaca · IEX only" : market.provider === "deriv" ? "Deriv · OTC" : market.provider === "yahoo"
     ? "Yahoo Finance · delayed"
     : market.provider === "hyperliquid"
       ? "Hyperliquid"
@@ -177,6 +177,15 @@ export async function loadStrategyDataset(
       }
     }
     warnings.push("Kraken supplies up to 720 recent closed candles.");
+  } else if (provider === "deriv") {
+    progress("Loading Deriv OTC history…");
+    const { DerivClient, derivInstrument, loadDerivBars } = await import("@/lib/market/deriv");
+    const client = new DerivClient();
+    try { bars = (await loadDerivBars(client, ticker, timeframe, Math.min(20000, settings.bars + 1), end)).bars; }
+    finally { client.close(); }
+    const instrument = derivInstrument(ticker);
+    market = { ...market, base: instrument?.name ?? ticker, currency: instrument?.currency ?? "USD", timezone: "Etc/UTC", type: instrument?.kind === "index" ? "index" : "forex", tickSize: 10 ** -(instrument?.decimals ?? 2), quantityStep: 0.01 };
+    warnings.push("Deriv OTC/CFD prices without volume, not exchange or interbank data. Deriv keeps about one year of candles. Trading increments are estimates, not broker rules.");
   } else if (provider === "alpaca") {
     progress("Loading IEX-only unadjusted history…");
     const { loadIexBars } = await import("@/lib/market/alpacaClient");

@@ -23,6 +23,24 @@ export const CHANGELOG_CATEGORY_LABELS: Record<ChangelogCategory, string> = {
 
 export const CHANGELOG_RELEASES: readonly ChangelogRelease[] = [
   {
+    id: "2026-11-30-deriv-forex-metals-indices",
+    date: "2026-11-30",
+    version: "v2.0",
+    headline: "Forex, Gold & Indizes live ohne Konto (Deriv) und Alpaca-Schlüssel auf dem Server",
+    items: [
+      {
+        category: "feature",
+        title: "Deriv: 25 Währungspaare, 4 Metalle und 12 Indizes in Echtzeit",
+        detail: "Neue Datenquelle ohne Konto und ohne Schlüssel: EUR/USD, Gold, Silber, US 500, Germany 40 und mehr über Deriv (Symbole „DRV:“). Kerzen ab 1 Minute, Watchlist-Kurse mit Vortagesschluss und Live-Updates. Deriv liefert eigene OTC/CFD-Kurse ohne Volumen; Server-Alarme sind für diese Quelle nicht verfügbar.",
+      },
+      {
+        category: "feature",
+        title: "Alpaca-Schlüssel einmal auf dem Server hinterlegen",
+        detail: "Mit ALPACA_API_KEY_ID und ALPACA_API_SECRET_KEY verbinden sich IEX- und SIP-Charts nach jedem Neuladen automatisch; die Schlüssel erreichen den Browser nie.",
+      },
+    ],
+  },
+  {
     id: "2026-11-29-pro-overlays-ticket-staging",
     date: "2026-11-29",
     version: "v2.0",

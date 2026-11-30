@@ -10,6 +10,7 @@ export const SEARCH_EXCHANGES: readonly { id: SearchExchangeId; label: string; s
   { id: "kraken", label: "Kraken", shortLabel: "Kraken" },
   { id: "yahoo", label: "Yahoo Finance", shortLabel: "Yahoo" },
   { id: "alpaca", label: "Alpaca", shortLabel: "Alpaca" },
+  { id: "deriv", label: "Deriv · forex, metals, indices", shortLabel: "Deriv" },
 ];
 
 export const DEFAULT_SEARCH_EXCHANGE_PRIORITY: readonly SearchExchangeId[] = [
@@ -19,7 +20,10 @@ export const DEFAULT_SEARCH_EXCHANGE_PRIORITY: readonly SearchExchangeId[] = [
   "kraken",
   "yahoo",
   "alpaca",
+  "deriv",
 ];
+/** Exchanges added after search preferences were first saved; older preferences and backups may omit them. */
+const ADDED_EXCHANGES: readonly SearchExchangeId[] = ["deriv"];
 
 const EXCHANGE_SET = new Set<string>(DEFAULT_SEARCH_EXCHANGE_PRIORITY);
 
@@ -47,9 +51,8 @@ export function validSearchPreferences(value: unknown): value is SearchPreferenc
   const { enabledExchanges, exchangePriority } = candidate;
   if (!Array.isArray(enabledExchanges) || !Array.isArray(exchangePriority)) return false;
   if (!enabledExchanges.every(isSearchExchangeId) || new Set(enabledExchanges).size !== enabledExchanges.length) return false;
-  if (exchangePriority.length !== DEFAULT_SEARCH_EXCHANGE_PRIORITY.length) return false;
-  if (!exchangePriority.every(isSearchExchangeId) || new Set(exchangePriority).size !== DEFAULT_SEARCH_EXCHANGE_PRIORITY.length) return false;
-  return true;
+  if (!exchangePriority.every(isSearchExchangeId) || new Set(exchangePriority).size !== exchangePriority.length) return false;
+  return DEFAULT_SEARCH_EXCHANGE_PRIORITY.every(id => exchangePriority.includes(id) || ADDED_EXCHANGES.includes(id));
 }
 
 export function readSearchPreferences(value: unknown): SearchPreferences {
@@ -58,10 +61,12 @@ export function readSearchPreferences(value: unknown): SearchPreferences {
   const enabledRaw = Array.isArray(candidate.enabledExchanges)
     ? candidate.enabledExchanges.filter(isSearchExchangeId)
     : [...DEFAULT_SEARCH_EXCHANGE_PRIORITY];
-  const enabledExchanges = [...new Set(enabledRaw)];
   const priorityRaw = Array.isArray(candidate.exchangePriority)
     ? candidate.exchangePriority.filter(isSearchExchangeId)
     : [];
+  // Exchanges the saved preferences never knew about start enabled; an explicit later opt-out is kept.
+  const added = priorityRaw.length ? ADDED_EXCHANGES.filter(id => !priorityRaw.includes(id)) : [];
+  const enabledExchanges = [...new Set([...enabledRaw, ...added])];
   const exchangePriority = [
     ...new Set([...priorityRaw, ...DEFAULT_SEARCH_EXCHANGE_PRIORITY]),
   ];
